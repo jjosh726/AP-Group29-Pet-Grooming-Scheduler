@@ -1,0 +1,234 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+' Scenario Module and Grooming Module
+interface ScenarioModule {
+  + scenario(): Scenario
+  + tools(): List<Object>
+  + inputGuardrails(): List<InputGuardrail>
+  + outputGuardrails(): List<OutputGuardrail>
+  + structuredActionLabel(): String
+  + defaultUserId(): String
+  + dataFiles(): List<Path>
+  + runStructured(userId: String, userText: String): StructuredResult
+}
+
+' GroomingModule
+class MyScenarioModule implements ScenarioModule {
+    - profile: GroupProfile {readOnly}
+    - dataDir: Path {readOnly}
+    - runtimeDir: Path {readOnly}
+    - model: ChatModel  {readOnly}
+    - trace: TraceLogger  {readOnly}
+    - clock: Clock  {readOnly}
+    - exampleTools: ExampleTools  {readOnly}
+    --
+    + <<create>> MyScenarioModule(profile: GroupProfile, dataDir: Path,
+    runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
+
+    + scenario() : Scenario
+    + tools() : List<Object>
+    + inputGuardRails() : List<InputGuardrail>
+    + outputGuardRails() : List<OutputGuardrail>
+    + structuredActionLabel() : String
+    + defaultUserId() : String
+    + dataFiles() : List<Path>
+    + runStructured() : StructuredResult
+}
+
+MyScenarioModule --> "1" MyGroomingTools : - groomingTools
+MyScenarioModule --> "1" MyGroomingService : - service
+MyScenarioModule --> "1" MyExtractor : - extractor
+
+' EXCEPTIONS
+class RuleViolationException extends Exception {
+    - ruleId: String {readOnly}
+    --
+    + <<create>> RuleViolationException(ruleId: String, message: String)
+    + ruleId() : String
+}
+
+class UnknownBreedException <<Exception>> extends RuleViolationException {
+  + <<create>> UnknownBreedException(breed: String)
+}
+
+class UnknownServiceException <<Exception>> extends RuleViolationException  {
+  + <<create>> UnknownServiceException(code: String)
+}
+
+class UnknownPetException <<Exception>> extends RuleViolationException  {
+  + <<create>> UnknownPetException(petId: String)
+}
+
+class SlotUnavailableException <<Exception>> extends RuleViolationException {
+  + <<create>> SlotUnavailableException(ruleId: String, detail: String)
+}
+
+
+' JSON STORES AND RECORDS
+class "JsonStore<T>" as JsonStore <<leaf>> {
+    - {static} GSON: Gson {readOnly}
+    - file: Path {readOnly}
+    - ListType: Type {readOnly}
+    --
+    - <<create>> JsonStore(file: Path, ListType: Type)
+    + {static} of(file: Path, elementType: Class<T>): JsonStore<T>
+    + {static} seeded(seed: Path, live: Path, elementType: Class<T>): JsonStore<T>
+    + file(): Path
+    + findAll(): List<T>
+    + findWhere(filter: Predicate<? super T>): List<T>
+    + saveAll(items: List<T>): void
+    + append(item: T): void
+    + {static} gson(): Gson
+}
+
+class Breed <<record>> {
+    breed: String
+    size: String
+}
+
+class GroomService <<record>> {
+    code: String
+    name: String
+    baseMinutes: int
+    basePriceSen: int
+}
+
+class Groomer <<record>> {
+    name: String
+    maxSize: String
+}
+
+class Pet <<record>> {
+    petId: String
+    name: String
+    breed: String
+    ownerId: String
+    visits: int
+}
+
+class Appointment <<record>> {
+    appointmentId: String
+    petId: String
+    serviceCode: String
+    groomer: String
+    date: String
+    start: String
+    end: String
+    priceSen: String
+    ownerId: String
+    --
+    + overlaps(appointmentId: String, petId: String,
+    serviceCode: String, groomer: String, date: String,
+    start: String, end: String, priceSen: long,
+    ownerId: String): boolean
+}
+
+class Estimate <<record>> {
+    serviceCode: String
+    size: String
+    minutes: int
+    basePriceSen: long
+    surchargeSen: long
+    discountSen: long
+    totalSen: long
+    --
+    describe(): String
+}
+
+class AppointmentRequest <<record>> {
+    breed: String
+    serviceCode: String
+    date: String
+    startTime: String
+    firstVisit: boolean
+}
+
+' MyGroomingService uses JsonStore
+MyGroomingService --> JsonStore
+
+' JsonStore depends upon the following records
+JsonStore ..> Breed : T
+JsonStore ..> GroomService : T
+JsonStore ..> Groomer : T
+JsonStore ..> Pet : T
+JsonStore ..> Appointment : T
+JsonStore ..> AppointmentRequest : T
+JsonStore ..> Estimate : T
+
+
+' GroomingService
+class MyGroomingService {
+    - services: List<GroomService> {readOnly}
+    - breeds: List<Breed> {readOnly}
+    - groomers: List<Groomer> {readOnly}
+    - rules: GroomingRules {readOnly}
+    --
+    +
+}
+
+' GroomingTools
+class MyGroomingTools {
+    - service: GroomingService {readOnly}
+    - pets: JsonStore<Pet>
+    - appointments: JsonStore<Appointment>
+    --
+    + listServices() : String
+    + estimate(breed: String, serviceCode: String, boolean firstVisit) : String
+    + bookAppointment(ownerId: String, petId: String, serviceCode: String, date: String, startTime: String) : String
+    + cancelAppointment(ownerId: String, petId: String, serviceCode: String, date: String) : String
+    + myPets(ownerId: String) : String
+    + myAppointments(ownerId: String) : String
+    + registerPet(name: String, breed: String, ownerId: String) : String
+}
+
+MyGroomingTools --> "1" MyGroomingService : - service
+MyGroomingService --> "1" MyGroomingRules : - rules {readOnly}
+MyGroomingService ..> Estimate : <<creates>>
+
+' 3. Creates & Wires in Constructor / Methods (Dependencies)
+MyScenarioModule ..> MyGroomingRules : <<creates via from()>>
+MyScenarioModule ..> JsonStore : <<creates via of/seeded>>
+MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
+MyScenarioModule ..> MyOutputGuardrail : <<creates>>
+MyScenarioModule ..> StructuredResult : <<creates>>
+
+' GroomingRules
+class MyGroomingRules <<record>> {
+    - largeFactorTenths: int
+    - xlFactorTenths: int
+    - largeSurchargeSen: int
+    - firstVisitPercent: int
+
+    - {static} SIZES: List<String> {readOnly}
+    - {static} OPEN_MINUTE: int {readOnly}
+    - {static} END_MINUTE: int {readOnly}
+    --
+    + factorTenths(size: String): int
+    + surchargeSen(size: String): int
+}
+
+' MyGroomingService throws all the below exceptions
+MyGroomingService ..> SlotUnavailableException : throws
+MyGroomingService ..> UnknownServiceException : throws
+MyGroomingService ..> UnknownBreedException : throws
+MyGroomingService ..> UnknownPetException : throws
+
+' GUARDRAILS
+class NoVetAdviceGuardrail implements OutputGuardrail {
+    {static} MEDICAL : Pattern {readOnly}
+    - trace : TraceLogger {readOnly}
+    --
+    + <<create>> NoVetAdviceGuardrail(trace : TraceLogger)
+    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+}
+
+' UI ENHANCEMENTS
+
+' MEMORY STORE
+
+' KNOWLEDGE BASE
+
+' EXTRACTOR INTERFACE
+
+@enduml
