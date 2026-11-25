@@ -3,9 +3,13 @@ package my.edu.taylors.ap.scenario.mine;
 import dev.langchain4j.guardrail.InputGuardrail;
 import dev.langchain4j.guardrail.OutputGuardrail;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.V;
 import my.edu.taylors.ap.config.GroupProfile;
 import my.edu.taylors.ap.config.Scenario;
 import my.edu.taylors.ap.data.DataAccessException;
+import my.edu.taylors.ap.data.JsonStore;
 import my.edu.taylors.ap.guardrail.ScopeInputGuardrail;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
@@ -16,6 +20,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Your scenario's wiring. The application calls these methods; everything scenario-specific
@@ -23,23 +28,78 @@ import java.util.List;
  */
 public class MyScenarioModule implements ScenarioModule {
 
+    interface AppointmentExtractor {
+        @UserMessage("""
+                Today is {{today}}. Known breeds: {{breeds}}.
+                Extract the grooming appointment request from:
+                {{text}}""")
+        AppointmentRequest extract(@V("text") String text, @V("today") String today, @V("breeds") String breeds);
+    }
+
     private final GroupProfile profile;
+    private final ChatModel model;
+
     private final Path dataDir;
     private final Path runtimeDir;
-    private final ChatModel model;
+
     private final TraceLogger trace;
     private final Clock clock;
-    private final ExampleTools exampleTools;
+
+    private final MyGroomingService myService;
+    private final MyGroomingTools myTools;
+
+    private final AppointmentExtractor extractor;
+    private final String breedList;
+    private final JsonStore<Appointment> appointments;
+    private final JsonStore<Pet> pets;
+    private final JsonStore<Owner> owners;
 
     public MyScenarioModule(GroupProfile profile, Path dataDir, Path runtimeDir, ChatModel model,
                             TraceLogger trace, Clock clock) throws DataAccessException {
+
+        List<Breed> breeds = JsonStore.of(
+                dataDir.resolve("breeds.json"),
+                Breed.class
+        ).findAll();
+
+        this.myService = new MyGroomingService(
+                JsonStore.of(dataDir.resolve("services.json"), GroomService.class).findAll(),
+                breeds,
+                JsonStore.of(dataDir.resolve("groomers.json"), Groomer.class).findAll(),
+                MyGroomingRules.from(profile)
+        );
+
         this.profile = profile;
+        this.model = model;
+
+        this.breedList = breeds.stream().map(Breed::breed).collect(Collectors.joining(","));
+
         this.dataDir = dataDir;
         this.runtimeDir = runtimeDir;
-        this.model = model;
+
         this.trace = trace;
         this.clock = clock;
-        this.exampleTools = new ExampleTools(profile, clock, dataDir);
+
+        this.appointments = JsonStore.seeded(
+                dataDir.resolve("appointments.json"),
+                runtimeDir.resolve("appointments.json"),
+                Appointment.class
+        );
+
+        this.pets = JsonStore.of(
+                dataDir.resolve("pets.json"),
+                Pet.class
+        );
+
+        this.owners = JsonStore.seeded(
+                dataDir.resolve("owners.json"),
+                runtimeDir.resolve("owners.json"),
+                Owner.class
+        );
+
+        this.extractor = AiServices.builder(AppointmentExtractor.class).chatModel(model).build();
+
+        this.myTools = new MyGroomingTools(myService, pets, appointments, owners);
         // TODO [A6] load your data files with JsonStore (use JsonStore.seeded(...) for files the tools CHANGE,
         //           so the seed data in scenarios/ is never modified) and create your service + tools.
         // TODO [B3] create your structured-output extractor:
@@ -54,7 +114,7 @@ public class MyScenarioModule implements ScenarioModule {
     @Override
     public List<Object> tools() {
         List<Object> tools = new ArrayList<>();
-        tools.add(exampleTools);
+        tools.add(myTools);
         // TODO [A6] add your own tools object(s) here, e.g. tools.add(myTools);
         return tools;
     }

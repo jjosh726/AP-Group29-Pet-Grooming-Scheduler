@@ -1,0 +1,23 @@
+[
+  {
+    "ownerId" : "OWN-01",
+    "name" : "Phang Nynx",
+    "email" : "phangnynx@gmail.com",
+    "phoneNo" : "+60123456789",
+    "password" : "abcdefghi"
+  },
+  {
+    "ownerId" : "OWN-02",
+    "name" : "Josh Jonathan Jones",
+    "email" : "joshjonathanjones@gmail.com",
+    "phoneNo" : "+60125789321",
+    "password" : "1234567"
+  },
+  {
+    "ownerId" : "OWN-03",
+    "name" : "Yew Xin Yi",
+    "email" : "yewxinyi@gmail.com",
+    "phoneNo" : "+60129876543",
+    "password" : "xyz789"
+  }
+]

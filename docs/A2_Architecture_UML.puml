@@ -1,4 +1,4 @@
-@startuml
+    @startuml
 'https://plantuml.com/class-diagram
 
 ' Scenario Module and Grooming Module
@@ -16,29 +16,46 @@ interface ScenarioModule {
 ' GroomingModule
 class MyScenarioModule implements ScenarioModule {
     - profile: GroupProfile {readOnly}
+    - model: ChatModel  {readOnly}
+
     - dataDir: Path {readOnly}
     - runtimeDir: Path {readOnly}
-    - model: ChatModel  {readOnly}
+
     - trace: TraceLogger  {readOnly}
     - clock: Clock  {readOnly}
-    - exampleTools: ExampleTools  {readOnly}
+
+    - myGroomingService: myService {readOnly}
+    - myGroomingTools: myTools  {readOnly}
+
+    - extractor: AppointmentExtractor {readOnly}
+    - breedList: String {readOnly}
+    - appointments: JsonStore<Appointment>
+    - pets: JsonStore<Pet>
+    - owners: JsonStore<Owner>
     --
     + <<create>> MyScenarioModule(profile: GroupProfile, dataDir: Path,
     runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
 
     + scenario() : Scenario
     + tools() : List<Object>
-    + inputGuardRails() : List<InputGuardrail>
-    + outputGuardRails() : List<OutputGuardrail>
+    + inputGuardrails() : List<InputGuardrail>
+    + outputGuardrails() : List<OutputGuardrail>
     + structuredActionLabel() : String
     + defaultUserId() : String
     + dataFiles() : List<Path>
     + runStructured() : StructuredResult
 }
 
+class StructuredResult <<record>> {
+    summary: String
+    commit: Callable<String>
+
+    + {static} infoOnly(summary: String) : StructuredResult
+    + committable() : boolean
+}
+
 MyScenarioModule --> "1" MyGroomingTools : - groomingTools
 MyScenarioModule --> "1" MyGroomingService : - service
-MyScenarioModule --> "1" MyExtractor : - extractor
 
 ' EXCEPTIONS
 class RuleViolationException extends Exception {
@@ -115,7 +132,7 @@ class Appointment <<record>> {
     date: String
     start: String
     end: String
-    priceSen: String
+    priceSen: long
     ownerId: String
     --
     + overlaps(appointmentId: String, petId: String,
@@ -144,8 +161,16 @@ class AppointmentRequest <<record>> {
     firstVisit: boolean
 }
 
+class Owner <<record>> {
+    ownerId: String
+    name: String
+    email: String
+    phoneNo: String
+    password: String
+}
+
 ' MyGroomingService uses JsonStore
-MyGroomingService --> JsonStore
+MyGroomingTools --> JsonStore
 
 ' JsonStore depends upon the following records
 JsonStore ..> Breed : T
@@ -153,9 +178,7 @@ JsonStore ..> GroomService : T
 JsonStore ..> Groomer : T
 JsonStore ..> Pet : T
 JsonStore ..> Appointment : T
-JsonStore ..> AppointmentRequest : T
-JsonStore ..> Estimate : T
-
+JsonStore ..> Owner : T
 
 ' GroomingService
 class MyGroomingService {
@@ -169,28 +192,47 @@ class MyGroomingService {
 
 ' GroomingTools
 class MyGroomingTools {
-    - service: GroomingService {readOnly}
+    - service: MyGroomingService {readOnly}
     - pets: JsonStore<Pet>
     - appointments: JsonStore<Appointment>
-    --
+    - owners: JsonStore<Owner>
+
+    + <<create>> MyGroomingTools(service: MyGroomingService, pets: JsonStore<Pet>, appointments: JsonStore<Appointment>, owners: JsonStore<Owner>)
     + listServices() : String
     + estimate(breed: String, serviceCode: String, boolean firstVisit) : String
+
     + bookAppointment(ownerId: String, petId: String, serviceCode: String, date: String, startTime: String) : String
     + cancelAppointment(ownerId: String, petId: String, serviceCode: String, date: String) : String
+    + rescheduleAppointment(ownerId: String, appointmentId: String, newDate: String, newStartTime: String): String
+
     + myPets(ownerId: String) : String
     + myAppointments(ownerId: String) : String
+
     + registerPet(name: String, breed: String, ownerId: String) : String
+    + checkAvailability(date: String, breed: String, serviceCode: String, startTime: String): String
+}
+
+class ScopeInputGuardrail implements InputGuardrail {
+    + {static} MAX_CHARS: int {readOnly}
+    + {static} INJECTION: Pattern {readOnly}
+    - trace: TraceLogger {readOnly}
+
+    + <<create>> ScopeInputGuardrail(trace: TraceLogger)
+    + validate(request: InputGuardrailRequest) : InputGuardrailResult
+    + validate(userMessage: UserMessage): InputGuardrailResult
+    ~ check(text: String) : InputGuardrailResult
+    - block(reason: String, userFacing: String) : InputGuardrailResult
 }
 
 MyGroomingTools --> "1" MyGroomingService : - service
 MyGroomingService --> "1" MyGroomingRules : - rules {readOnly}
 MyGroomingService ..> Estimate : <<creates>>
 
-' 3. Creates & Wires in Constructor / Methods (Dependencies)
+' Creates & Wires in Constructor / Methods (Dependencies)
 MyScenarioModule ..> MyGroomingRules : <<creates via from()>>
 MyScenarioModule ..> JsonStore : <<creates via of/seeded>>
 MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
-MyScenarioModule ..> MyOutputGuardrail : <<creates>>
+MyScenarioModule ..> NoVetAdviceGuardrail : <<creates>>
 MyScenarioModule ..> StructuredResult : <<creates>>
 
 ' GroomingRules
@@ -212,7 +254,7 @@ class MyGroomingRules <<record>> {
 MyGroomingService ..> SlotUnavailableException : throws
 MyGroomingService ..> UnknownServiceException : throws
 MyGroomingService ..> UnknownBreedException : throws
-MyGroomingService ..> UnknownPetException : throws
+MyGroomingTools ..> UnknownPetException : throws
 
 ' GUARDRAILS
 class NoVetAdviceGuardrail implements OutputGuardrail {
@@ -223,12 +265,13 @@ class NoVetAdviceGuardrail implements OutputGuardrail {
     + validate(AiMessage responseFromLLM) : OutputGuardrailResult
 }
 
-' UI ENHANCEMENTS
-
-' MEMORY STORE
-
-' KNOWLEDGE BASE
 
 ' EXTRACTOR INTERFACE
+interface AppointmentExtractor {
+  + extract(text: String, today: String): AppointmentRequest
+}
+
+MyScenarioModule --> AppointmentExtractor : creates
+AppointmentExtractor ..> AppointmentRequest : returns
 
 @enduml
