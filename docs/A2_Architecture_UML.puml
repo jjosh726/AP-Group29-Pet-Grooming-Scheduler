@@ -32,7 +32,7 @@ class MyScenarioModule implements ScenarioModule {
     - appointments: JsonStore<Appointment>
     - pets: JsonStore<Pet>
     - owners: JsonStore<Owner>
-    --
+
     + <<create>> MyScenarioModule(profile: GroupProfile, dataDir: Path,
     runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
 
@@ -65,20 +65,20 @@ class RuleViolationException extends Exception {
     + ruleId() : String
 }
 
-class UnknownBreedException <<Exception>> extends RuleViolationException {
-  + <<create>> UnknownBreedException(breed: String)
+class BreedNotFoundException <<Exception>> extends RuleViolationException {
+  + <<create>> BreedNotFoundException(breed: String)
 }
 
-class UnknownServiceException <<Exception>> extends RuleViolationException  {
-  + <<create>> UnknownServiceException(code: String)
+class GroomServiceNotFoundException <<Exception>> extends RuleViolationException  {
+  + <<create>> GroomServiceNotFoundException(code: String)
 }
 
-class UnknownPetException <<Exception>> extends RuleViolationException  {
-  + <<create>> UnknownPetException(petId: String)
+class PetNotFoundException <<Exception>> extends RuleViolationException  {
+  + <<create>> PetNotFoundException(petId: String)
 }
 
-class SlotUnavailableException <<Exception>> extends RuleViolationException {
-  + <<create>> SlotUnavailableException(ruleId: String, detail: String)
+class SlotNotAvailableException <<Exception>> extends RuleViolationException {
+  + <<create>> SlotNotAvailableException(ruleId: String, detail: String)
 }
 
 
@@ -186,8 +186,20 @@ class MyGroomingService {
     - breeds: List<Breed> {readOnly}
     - groomers: List<Groomer> {readOnly}
     - rules: GroomingRules {readOnly}
-    --
-    +
+
+    + <<create>> MyGroomingService(services, breeds, groomers, rules)
+      + services() : List<GroomService>
+      + sizeOf(breed: String) : String
+      + service(code: String) : GroomService
+      + estimate(breed: String, serviceCode: String, firstVisit: boolean) : Estimate
+      + assignGroomer(size: String, date: LocalDate, start: LocalTime, minutes: int, existing: List<Appointment>) : Groomer
+
+      + findSlot(breed: String, serviceCode: String, date: LocalDate, start: LocalTime, existing: List<Appointment>) : SlotAssignment
+      + findOwnPet(ownerId: String, petId: String, pets: List<Pet>) : Pet
+      + registerPet(ownerId: String, name: String, breed: String, existing: List<Pet>) : Pet
+      + nextAppointmentId(existing: List<Appointment>) : String
+      + findOwnAppointment(ownerId: String, appointmentId: String, existing: List<Appointment>) : Appointment
+      + reschedule(appt: Appointment, newDate: LocalDate, newStart: LocalTime, existing: List<Appointment>) : Appointment
 }
 
 ' GroomingTools
@@ -251,10 +263,10 @@ class MyGroomingRules <<record>> {
 }
 
 ' MyGroomingService throws all the below exceptions
-MyGroomingService ..> SlotUnavailableException : throws
-MyGroomingService ..> UnknownServiceException : throws
-MyGroomingService ..> UnknownBreedException : throws
-MyGroomingTools ..> UnknownPetException : throws
+MyGroomingService ..> SlotNotAvailableException : throws
+MyGroomingService ..> ServiceNotFoundException : throws
+MyGroomingService ..> BreedNotFoundException : throws
+MyGroomingTools ..> PetNotFoundException : throws
 
 ' GUARDRAILS
 class NoVetAdviceGuardrail implements OutputGuardrail {
