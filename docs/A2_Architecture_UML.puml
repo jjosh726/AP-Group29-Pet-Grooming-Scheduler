@@ -212,6 +212,7 @@ class MyGroomingTools {
     + <<create>> MyGroomingTools(service: MyGroomingService, pets: JsonStore<Pet>, appointments: JsonStore<Appointment>, owners: JsonStore<Owner>)
     + listServices() : String
     + estimate(breed: String, serviceCode: String, boolean firstVisit) : String
+    + quote(ownerId: String, petNameOrId: String, serviceCode: String)
 
     + bookAppointment(ownerId: String, petId: String, serviceCode: String, date: String, startTime: String) : String
     + cancelAppointment(ownerId: String, petId: String, serviceCode: String, date: String) : String
