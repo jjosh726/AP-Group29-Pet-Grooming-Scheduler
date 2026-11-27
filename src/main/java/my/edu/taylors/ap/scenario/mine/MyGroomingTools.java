@@ -127,13 +127,60 @@ public class MyGroomingTools {
     }
 
     @Tool("Cancel an already booked grooming appointment for one of the current owner's pets.")
-    public String cancelAppointment() {
-        return "-";
+    public String cancelAppointment(
+            @ToolMemoryId String ownerId,
+            @P("appointment ID (e.g. GR-003)") String appointmentId
+    ) throws RuleViolationException, DataAccessException {
+        List<Appointment> allAppointments = appointments.findAll();
+
+        Appointment targetAppointment = service.findOwnAppointment(ownerId, appointmentId, allAppointments);
+
+        // save to the appointment JsonStore WITHOUT the targetAppointment as it needs to be cancelled
+        List<Appointment> remainingAppointments = new ArrayList<>();
+        for (Appointment a : allAppointments) {
+            if (!a.appointmentId().equalsIgnoreCase(targetAppointment.appointmentId())) {
+                remainingAppointments.add(a);
+            }
+        }
+
+        appointments.saveAll(remainingAppointments);
+
+        // return a confirmation message to the owner that their appointment is getting cancelled
+        return "Cancelled " + targetAppointment.appointmentId() + " (" + targetAppointment.petId() + " for " + targetAppointment.serviceCode() + " booked with " + targetAppointment.groomer() + " on " + targetAppointment.date() + " " + targetAppointment.start() + " - " + targetAppointment.end() + ". Price " + Money.rm(targetAppointment.priceSen()) + ").";
     }
 
     @Tool("Reschedule (change the start and end time) of an already booked appointment for one of the current owner's pets.")
-    public String rescheduleAppointment() {
-        return "-";
+    public String rescheduleAppointment(
+            @ToolMemoryId String ownerId,
+            @P("appointment ID (e.g. GR-0003)") String appointmentId,
+            @P("new date in the format yyyy-MM-dd") String newDate,
+            @P("new start time for service in the format HH:mm") String newStartTime
+    ) throws RuleViolationException, DataAccessException {
+
+        List<Appointment> allAppointments = appointments.findAll();
+        List<Pet> allPets = pets.findAll();
+
+        Appointment targetAppointment = service.findOwnAppointment(ownerId, appointmentId, allAppointments);
+
+        LocalDate d = DateTimes.parseDate(newDate);
+        LocalTime t = DateTimes.parseTime(newStartTime);
+
+        Appointment rescheduledAppointment = service.reschedule(targetAppointment, d, t, allAppointments, allPets);
+
+        List<Appointment> updatedAppointments = new ArrayList<>();
+        for (Appointment a : allAppointments) {
+            if (a.appointmentId().equalsIgnoreCase(rescheduledAppointment.appointmentId())) {
+                // add the rescheduled appointment instead of the old one
+                updatedAppointments.add(rescheduledAppointment);
+            } else {
+                // otherwise, add the original unrelated appointments
+                updatedAppointments.add(a);
+            }
+        }
+
+        appointments.saveAll(updatedAppointments);
+
+        return "Rescheduled " + rescheduledAppointment.appointmentId() + " to " + rescheduledAppointment.date() + " " + rescheduledAppointment.start() + "-" + rescheduledAppointment.end() + " with " + rescheduledAppointment.groomer() + ".";
     }
 
     @Tool("List already booked appointments for all of the current owner's pets.")

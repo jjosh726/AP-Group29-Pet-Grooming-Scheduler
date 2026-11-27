@@ -81,6 +81,10 @@ class SlotNotAvailableException <<Exception>> extends RuleViolationException {
   + <<create>> SlotNotAvailableException(ruleId: String, detail: String)
 }
 
+class AppointmentNotFoundException <<Exception>> extends RuleViolationException {
+  + <<create>> AppointmentNotFoundException(ruleId: String, detail: String)
+}
+
 
 ' JSON STORES AND RECORDS
 class "JsonStore<T>" as JsonStore <<leaf>> {
@@ -170,7 +174,7 @@ class Owner <<record>> {
 }
 
 ' MyGroomingService uses JsonStore
-MyGroomingTools --> JsonStore
+MyGroomingTools --> JsonStore : uses
 
 ' JsonStore depends upon the following records
 JsonStore ..> Breed : T
@@ -194,12 +198,9 @@ class MyGroomingService {
       + estimate(breed: String, serviceCode: String, firstVisit: boolean) : Estimate
       + assignGroomer(size: String, date: LocalDate, start: LocalTime, minutes: int, existing: List<Appointment>) : Groomer
 
-      + findSlot(breed: String, serviceCode: String, date: LocalDate, start: LocalTime, existing: List<Appointment>) : SlotAssignment
       + findOwnPet(ownerId: String, petId: String, pets: List<Pet>) : Pet
-      + registerPet(ownerId: String, name: String, breed: String, existing: List<Pet>) : Pet
-      + nextAppointmentId(existing: List<Appointment>) : String
       + findOwnAppointment(ownerId: String, appointmentId: String, existing: List<Appointment>) : Appointment
-      + reschedule(appt: Appointment, newDate: LocalDate, newStart: LocalTime, existing: List<Appointment>) : Appointment
+      + reschedule(appointment: Appointment, newDate: LocalDate, newStartTime: LocalTime, existingAppointments: List<Appointment>, allPets: List<Pet>) : Appointment
 }
 
 ' GroomingTools
@@ -266,9 +267,7 @@ class MyGroomingRules <<record>> {
 }
 
 ' MyGroomingService throws all the below exceptions
-MyGroomingService ..> SlotNotAvailableException : throws
-MyGroomingService ..> ServiceNotFoundException : throws
-MyGroomingService ..> BreedNotFoundException : throws
+MyGroomingService ..> RuleViolationException : throws
 MyGroomingTools ..> PetNotFoundException : throws
 
 ' GUARDRAILS

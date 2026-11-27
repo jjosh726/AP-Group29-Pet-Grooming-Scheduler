@@ -27,4 +27,10 @@ public class MyGroomingExceptions {
             super(ruleId, detail);
         }
     }
+
+    public static class AppointmentNotFoundException extends RuleViolationException {
+        public AppointmentNotFoundException(String appointmentId) {
+            super("APPOINTMENT", "No appointment ID with '" + appointmentId + "' is registered to you. Please create a new appointment.");
+        }
+    }
 }

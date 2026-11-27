@@ -2,14 +2,17 @@ package my.edu.taylors.ap.scenario.mine;
 
 import my.edu.taylors.ap.scenario.common.Money;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
+
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.GroomServiceNotFoundException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.BreedNotFoundException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.SlotNotAvailableException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.PetNotFoundException;
-
+import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.AppointmentNotFoundException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MyGroomingService {
@@ -51,7 +54,7 @@ public class MyGroomingService {
         throw new BreedNotFoundException(breed);
     }
 
-    public GroomService service(String serviceCode) throws GroomServiceNotFoundException {
+    public GroomService service(String serviceCode) throws RuleViolationException {
         if (serviceCode == null) throw new GroomServiceNotFoundException(serviceCode);
 
         String wantedCode = serviceCode.trim();
@@ -137,21 +140,61 @@ public class MyGroomingService {
     utilized by the tools: bookAppointment and quote
      */
     public Pet findOwnPet(String ownerId, String petNameOrId, List<Pet> pets) throws RuleViolationException {
-        Pet matchingPet = null;
-
+        if (ownerId == null || petNameOrId == null) throw new AppointmentNotFoundException(petNameOrId);
         String wantedPet = petNameOrId.trim();
 
         for (Pet p : pets) {
             if (p.ownerId().equalsIgnoreCase(ownerId)
                     && (p.name().equalsIgnoreCase(wantedPet) || p.petId().equalsIgnoreCase(wantedPet))) {
-                matchingPet = p;
-                break;
+                return p;
+            }
+        }
+        throw new PetNotFoundException(petNameOrId);
+    }
+
+    public Appointment findOwnAppointment(String ownerId, String appointmentId, List<Appointment> existingAppointments) throws RuleViolationException {
+        if (ownerId == null || appointmentId == null) throw new AppointmentNotFoundException(appointmentId);
+
+        String wantedAppointment = appointmentId.trim();
+        for (Appointment a : existingAppointments) {
+            if (a.appointmentId().equalsIgnoreCase(wantedAppointment) && a.ownerId().equalsIgnoreCase(ownerId)) {
+                return a;
+            }
+        }
+        throw new AppointmentNotFoundException(appointmentId);
+    }
+
+    public Appointment reschedule(Appointment appointment, LocalDate newDate, LocalTime newStartTime, List<Appointment> existingAppointments, List<Pet> allPets) throws RuleViolationException {
+        Pet pet = findOwnPet(appointment.ownerId(), appointment.petId(), allPets);
+        String size = sizeOf(pet.breed());
+
+        // service and breed remain the same, so take duration from the old appointment
+        LocalTime oldEnd = LocalTime.parse(appointment.end());
+        LocalTime oldStart = LocalTime.parse(appointment.start());
+
+        int durationMinutes = (int) ChronoUnit.MINUTES.between(oldStart, oldEnd);
+
+        // provide the list of appointments WITHOUT the current appointment to assignGroomer
+        List<Appointment> others = new ArrayList<>();
+        for (Appointment a : existingAppointments) {
+            if (!a.appointmentId().equalsIgnoreCase(appointment.appointmentId())) {
+                others.add(a);
             }
         }
 
-        if (matchingPet == null) throw new PetNotFoundException(petNameOrId);
+        Groomer groomer = assignGroomer(size, newDate, newStartTime, durationMinutes, others);
 
-        return matchingPet;
+        return new Appointment(
+                appointment.appointmentId(), // original appointment id
+                appointment.petId(), // original pet id
+                appointment.serviceCode(), // original service as well
+                groomer.name(),
+                newDate.toString(),
+                newStartTime.toString(),
+                newStartTime.plusMinutes(durationMinutes).toString(),
+                appointment.priceSen(),
+                appointment.ownerId()
+        );
     }
 
     // check if a groomer is busy given a start time and end date
