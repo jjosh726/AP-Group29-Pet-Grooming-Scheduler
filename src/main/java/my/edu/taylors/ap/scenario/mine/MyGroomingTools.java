@@ -1,9 +1,18 @@
 package my.edu.taylors.ap.scenario.mine;
 
+import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
 import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.scenario.common.DateTimes;
+import my.edu.taylors.ap.scenario.common.Money;
+import my.edu.taylors.ap.scenario.common.RuleViolationException;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.util.List;
 
@@ -20,42 +29,171 @@ public class MyGroomingTools {
         this.owners = owners;
     }
 
-    @Tool("List all grooming services with codes, base duration and base price.")
+    @Tool("List every grooming service with its code, base minutes and base price in RM. Use this whenever the owner asks what services or prices are offered. Give the codes and prices exactly as returned.")
     public String listServices() {
+        List<GroomService> groomServiceList = service.services();
 
+        String groomServiceString = "";
+        for (GroomService gs : groomServiceList) {
+            // if there's already at least one prev. service listed
+            // move to the next line
+            if (!groomServiceString.isEmpty()) groomServiceString += "\n";
+            groomServiceString += gs.code() + " " + gs.name() + " " + gs.baseMinutes() + " min, from " + Money.rm(gs.basePriceSen());
+        }
+
+        return groomServiceString;
     }
 
-    /* ESTIMATE DURATION AND PRICE */
-    @Tool("Estimate duration and price for a breed and service. Use firstVisit=true for new pets.")
-    public String estimate() {
+    /*
+    * Estimate the duration and price for a specific breed and service.
+    *
+    * NOTE: this does not take into account the owner, or the owners pets
+    * so the new tool quote functionally does the same as estimate
+    * except quote takes into account the ownerId and their corresponding pets.
+    *  */
+    @Tool("Estimate duration and price for a breed and service. Use firstVisit=true for new pets. The owner's prompt gives the name of the breed and the service, NOT the pet name.")
+    public String estimate(
+            @P("breed exactly as in our table, e.g Golden Retriever") String breed,
+            @P("service code, e.g. FULL") String serviceCode,
+            @P("true if this is pet's first visit") boolean firstVisit
+    ) throws RuleViolationException {
+        return service.estimate(breed, serviceCode, firstVisit).describe();
+    }
 
+
+    /*
+    * Estimate the duration and price for a specific pet and service.
+    *
+    * Automatically retrieves the pets breed and visit count (to check for the P3 discount) to obtain the estimate.
+    * Returns the estimate description.
+    * */
+    @Tool("Quote the duration and price of a grooming service for one of the current owner's already registered pets. The owner's prompt gives either the pet's name or ID, and requests for the price of a service. ")
+    public String quote(
+            @ToolMemoryId String ownerId,
+            @P("the pet name or id, e.g. MOCHI or PET-001") String petNameOrId,
+            @P("service code, e.g. FULL") String serviceCode
+    ) throws RuleViolationException, DataAccessException {
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
+
+        // check if first visit
+        boolean firstVisit = myPet.visits() == 0;
+        return service.estimate(myPet.breed(), serviceCode, firstVisit).describe();
     }
 
     /* APPOINTMENT CRUD */
-    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the appointment ID.")
-    public String bookAppointment() {
 
+    /*
+    * bookAppointment tool.
+    * it takes in the owners id from ToolMemoryId, either the pet name or id,
+    * a serviceCode, date and start time.
+    * */
+    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the appointment ID.")
+    public String bookAppointment(
+            @ToolMemoryId String ownerId,
+            @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,
+            @P("service code (e.g. FULL)") String serviceCode,
+            @P("date in the format yyyy-MM-dd") String date,
+            @P("start time for service in the format HH:mm") String startTime
+    ) throws RuleViolationException, DataAccessException {
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
+        Estimate est = service.estimate(myPet.breed(), serviceCode, myPet.visits() == 0);
+
+        LocalDate d = DateTimes.parseDate(date);
+        LocalTime t = DateTimes.parseTime(startTime);
+
+        List<Appointment> allAppointments = appointments.findAll();
+
+        // assignGroomer makes sure that
+        // 1. no overlapping appointments for same groomer
+        // 2. startTime is after or starting at 09:00
+        // 3. endTime is before or ending at 18:00
+        // 4. XL dogs start at 09:00
+        // otherwise it throws SlotNotAvailableException
+        Groomer assignedGroomer = service.assignGroomer(est.size(), d, t, est.minutes(), allAppointments);
+
+        Appointment newAppointment = new Appointment(
+                String.format("GR-%04d", allAppointments.size() + 1), // appointmentId
+                myPet.petId(), // petId
+                est.serviceCode(), // serviceCode
+                assignedGroomer.name(), // groomer name
+                d.toString(), // date
+                t.toString(), // start
+                t.plusMinutes(est.minutes()).toString(), // end
+                est.totalSen(), // priceSen
+                ownerId // ownerId
+        );
+
+        appointments.append(newAppointment);
+
+        return "Appointment " + newAppointment.appointmentId() + " booked with " + newAppointment.groomer() + " on " + newAppointment.date() + " " + newAppointment.start() + " - " + newAppointment.end() + ". Price " + Money.rm(newAppointment.priceSen()) + ".";
     }
 
     @Tool("Cancel an already booked grooming appointment for one of the current owner's pets.")
-    public String cancelAppointment() {
+    public String cancelAppointment(
+            @ToolMemoryId String ownerId,
+            @P("appointment ID (e.g. GR-003)") String appointmentId
+    ) throws RuleViolationException, DataAccessException {
+        List<Appointment> allAppointments = appointments.findAll();
 
+        Appointment targetAppointment = service.findOwnAppointment(ownerId, appointmentId, allAppointments);
+
+        // save to the appointment JsonStore WITHOUT the targetAppointment as it needs to be cancelled
+        List<Appointment> remainingAppointments = new ArrayList<>();
+        for (Appointment a : allAppointments) {
+            if (!a.appointmentId().equalsIgnoreCase(targetAppointment.appointmentId())) {
+                remainingAppointments.add(a);
+            }
+        }
+
+        appointments.saveAll(remainingAppointments);
+
+        // return a confirmation message to the owner that their appointment is getting cancelled
+        return "Cancelled " + targetAppointment.appointmentId() + " (" + targetAppointment.petId() + " for " + targetAppointment.serviceCode() + " booked with " + targetAppointment.groomer() + " on " + targetAppointment.date() + " " + targetAppointment.start() + " - " + targetAppointment.end() + ". Price " + Money.rm(targetAppointment.priceSen()) + ").";
     }
 
     @Tool("Reschedule (change the start and end time) of an already booked appointment for one of the current owner's pets.")
-    public String rescheduleAppointment() {
+    public String rescheduleAppointment(
+            @ToolMemoryId String ownerId,
+            @P("appointment ID (e.g. GR-0003)") String appointmentId,
+            @P("new date in the format yyyy-MM-dd") String newDate,
+            @P("new start time for service in the format HH:mm") String newStartTime
+    ) throws RuleViolationException, DataAccessException {
 
+        List<Appointment> allAppointments = appointments.findAll();
+        List<Pet> allPets = pets.findAll();
+
+        Appointment targetAppointment = service.findOwnAppointment(ownerId, appointmentId, allAppointments);
+
+        LocalDate d = DateTimes.parseDate(newDate);
+        LocalTime t = DateTimes.parseTime(newStartTime);
+
+        Appointment rescheduledAppointment = service.reschedule(targetAppointment, d, t, allAppointments, allPets);
+
+        List<Appointment> updatedAppointments = new ArrayList<>();
+        for (Appointment a : allAppointments) {
+            if (a.appointmentId().equalsIgnoreCase(rescheduledAppointment.appointmentId())) {
+                // add the rescheduled appointment instead of the old one
+                updatedAppointments.add(rescheduledAppointment);
+            } else {
+                // otherwise, add the original unrelated appointments
+                updatedAppointments.add(a);
+            }
+        }
+
+        appointments.saveAll(updatedAppointments);
+
+        return "Rescheduled " + rescheduledAppointment.appointmentId() + " to " + rescheduledAppointment.date() + " " + rescheduledAppointment.start() + "-" + rescheduledAppointment.end() + " with " + rescheduledAppointment.groomer() + ".";
     }
 
     @Tool("List already booked appointments for all of the current owner's pets.")
     public String myAppointments() {
-
+        return "-";
     }
 
     /* CHECK BOOKING AVAILABILITY WITHOUT SAVING */
     @Tool("Check whether a groomer has no appointments in the given timeframe and is available for an appointment.")
     public String checkAvailability() {
-
+        return "-";
     }
 
     /* PET RELATED ACTIONS */
@@ -135,7 +273,26 @@ public class MyGroomingTools {
     }
 
     @Tool("List the current owner's registered pets.")
-    public String myPets() {
+    public String myPets(@ToolMemoryId String ownerId) throws DataAccessException {
+        List<Pet> myPetsList = new ArrayList<>();
 
+        for (Pet p : pets.findAll()) {
+            if (p.ownerId().equalsIgnoreCase(ownerId)) {
+                myPetsList.add(p);
+            }
+        }
+
+        if (myPetsList.isEmpty()) return "You have no registered pets.";
+        else {
+            String myPetsString = "";
+
+            for (Pet p : myPetsList) {
+                if (!myPetsString.isEmpty()) myPetsString += "\n";
+
+                myPetsString += p.petId() + " " + p.name() + " (" + p.breed() + ", " + p.visits() + " previous visits)";
+            }
+
+            return myPetsString;
+        }
     }
 }

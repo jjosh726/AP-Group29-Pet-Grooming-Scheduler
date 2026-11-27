@@ -17,14 +17,20 @@ public class MyGroomingExceptions {
     }
 
     public static class PetNotFoundException extends RuleViolationException {
-        public PetNotFoundException(String petId) {
-            super("PET", "No pet with ID '" + petId + "' is registered to you. Please register the pet.");
+        public PetNotFoundException(String petNameOrId) {
+            super("PET", "No pet with ID or name '" + petNameOrId + "' is registered to you. Please register the pet.");
         }
     }
 
     public static class SlotNotAvailableException extends RuleViolationException {
         public SlotNotAvailableException(String ruleId, String detail) {
             super(ruleId, detail);
+        }
+    }
+
+    public static class AppointmentNotFoundException extends RuleViolationException {
+        public AppointmentNotFoundException(String appointmentId) {
+            super("APPOINTMENT", "No appointment ID with '" + appointmentId + "' is registered to you. Please create a new appointment.");
         }
     }
 }

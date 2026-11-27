@@ -13,8 +13,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * TODO [A6] Persist each user's conversation to {@code runtime/memory/<userId>.json} so that it
@@ -37,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class FileChatMemoryStore implements ChatMemoryStore {
 
     private final Path dir;
-    // private final Map<String, List<ChatMessage>> temporary = new ConcurrentHashMap<>();   // TODO [A6] remove
 
     public FileChatMemoryStore(Path dir) {
         this.dir = dir;
@@ -50,17 +47,19 @@ public class FileChatMemoryStore implements ChatMemoryStore {
 
     @Override
     public List<ChatMessage> getMessages(Object memoryId) {
-        // TODO [A6] read runtime/memory/<id>.json if it exists
-        // return new ArrayList<>(temporary.getOrDefault(String.valueOf(memoryId), List.of()));
-
+        // find file for this user
         Path file = fileFor(memoryId);
+
+        // if the file doesnt exist, means that user is new, return an empty list
         if (!Files.exists(file)) {
             return new ArrayList<>();
         }
         try {
+            // if there is a file, read it and turn the text into messages
             String json = Files.readString(file, StandardCharsets.UTF_8);
             return new ArrayList<>(ChatMessageDeserializer.messagesFromJson(json));
         } catch (IOException e) {
+            // file could not be read
             throw new UncheckedIOException("Cannot read memory for " + memoryId, e);
         } catch (RuntimeException e) {
             // Corrupted file: keep a copy for the failure catalogue, then start a fresh conversation.
@@ -71,9 +70,6 @@ public class FileChatMemoryStore implements ChatMemoryStore {
 
     @Override
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
-        // TODO [A6] write the whole list to runtime/memory/<id>.json
-        // temporary.put(String.valueOf(memoryId), new ArrayList<>(messages));
-
         Path file = fileFor(memoryId);
         try {
             Path tmp = Files.createTempFile(dir, "mem", ".tmp");
@@ -86,9 +82,6 @@ public class FileChatMemoryStore implements ChatMemoryStore {
 
     @Override
     public void deleteMessages(Object memoryId) {
-        // TODO [A6] delete the file
-        // temporary.remove(String.valueOf(memoryId));
-
         try {
             Files.deleteIfExists(fileFor(memoryId));
         } catch (IOException e) {
@@ -96,7 +89,6 @@ public class FileChatMemoryStore implements ChatMemoryStore {
         }
     }
 
-    /* TODO [A6] ADDED fileFor method */
     /** Maps a memory id to a safe file name (prevents path traversal such as "../../x"). */
     Path fileFor(Object memoryId) {
         String safe = String.valueOf(memoryId).replaceAll("[^A-Za-z0-9_-]", "_");

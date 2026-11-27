@@ -86,8 +86,14 @@ public class MyScenarioModule implements ScenarioModule {
                 Appointment.class
         );
 
-        this.pets = JsonStore.of(
+        /*
+        NOTE: change from .of to .seeded as we have a tool
+        registerPet that allows you to register new pets
+        so pets becomes a runtime file!!
+         */
+        this.pets = JsonStore.seeded(
                 dataDir.resolve("pets.json"),
+                runtimeDir.resolve("pets.json"),
                 Pet.class
         );
 
@@ -100,8 +106,7 @@ public class MyScenarioModule implements ScenarioModule {
         this.extractor = AiServices.builder(AppointmentExtractor.class).chatModel(model).build();
 
         this.myTools = new MyGroomingTools(myService, pets, appointments, owners);
-        // TODO [A6] load your data files with JsonStore (use JsonStore.seeded(...) for files the tools CHANGE,
-        //           so the seed data in scenarios/ is never modified) and create your service + tools.
+
         // TODO [B3] create your structured-output extractor:
         //           AiServices.builder(YourExtractor.class).chatModel(model).build();
     }
@@ -115,7 +120,6 @@ public class MyScenarioModule implements ScenarioModule {
     public List<Object> tools() {
         List<Object> tools = new ArrayList<>();
         tools.add(myTools);
-        // TODO [A6] add your own tools object(s) here, e.g. tools.add(myTools);
         return tools;
     }
 
@@ -138,13 +142,21 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public String defaultUserId() {
-        return "customer1";            // TODO [A6] an ID that exists in your sample data, if your scenario has users
+        return "OWN-01";
     }
 
     @Override
     public List<Path> dataFiles() {
         // TODO [B6] list your runtime files first, then the read-only data files
-        return List.of(dataDir);
+        return List.of(
+                runtimeDir.resolve("appointments.json"),
+                runtimeDir.resolve("owners.json"),
+                runtimeDir.resolve("pets.json"),
+                dataDir.resolve("breeds.json"),
+                dataDir.resolve("services.json"),
+                dataDir.resolve("groomers.json")
+        );
+//        return List.of(dataDir);
     }
 
     @Override
