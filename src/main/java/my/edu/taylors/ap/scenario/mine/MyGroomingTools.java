@@ -1,7 +1,11 @@
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.agent.tool.ToolMemoryId;
+import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
+
+import java.util.List;
 
 public class MyGroomingTools {
     private final MyGroomingService service;
@@ -56,7 +60,77 @@ public class MyGroomingTools {
 
     /* PET RELATED ACTIONS */
     @Tool("Register a new pet for the current owner.")
-    public String registerPet() {
+    public String registerPet(String name, String breed, @ToolMemoryId String ownerId) {
+
+        /* Checks whether the owner ID is missing or blank. */
+        if(ownerId == null || ownerId.isBlank()){
+            return "Owner ID is missing.";
+        }
+        /* Checks whether the pet's name is missing or blank. */
+        if(name == null || name.isBlank()){
+            return "Pet name is missing.";
+        }
+        /* Checks whether the pet breed is missing or blank. */
+        if(breed == null || breed.isBlank()){
+            return "Pet breed is missing.";
+        }
+
+        try{
+            /* Looks for the breed inside breeds.json file. */
+            service.sizeOf(breed);
+        }
+        /* Handles the exception if breed is not found. */
+        catch(MyGroomingExceptions.BreedNotFoundException e){
+            /* Returns error message. */
+            return e.getMessage();
+        }
+
+        try{
+            /* Looks for matching owner records in owners.json. */
+            if(owners.findWhere(o -> o.ownerId().equalsIgnoreCase(ownerId)).isEmpty()){
+                return "Owner is not found.";
+            }
+        }
+        /* Handles the exception if owner record cannot be retrieved. */
+        catch(DataAccessException e){
+            return "Unable to retrieve owner information";
+        }
+
+        try{
+            /* Retrieves all existing pet records. */
+            List<Pet> allPets = pets.findAll();
+            /*  Stores the highest existing pet ID number. */
+            int lastId = 0;
+
+            /* Loops through existing pet records. */
+            for(Pet p : allPets){
+                String id = p.petId();
+
+                /* Extracts the numerical part of the pet ID. */
+                int num = Integer.parseInt(id.substring(4));
+
+                /* Updates lastId if a higher ID number is found. */
+                if(num > lastId){
+                    lastId = num;
+                }
+            }
+
+            /* Generates a new pet ID.  */
+            String newPetId = String.format("PET-%03d", lastId + 1);
+
+            /* Creates a new pet record. */
+            Pet newPet = new Pet(newPetId, name.trim(), breed.trim(), ownerId, 0);
+
+            /* Saves the new pet record inside the JSON file. */
+            pets.append(newPet);
+
+            /* Returns a successful registration message. */
+            return "Pet " + name.trim() + " has been successfully registered with ID " + newPetId + ".";
+        }
+        /* Handles errors when retrieving or saving pet information. */
+        catch(DataAccessException e){
+            return "Unable to retrieve or save pet information";
+        }
 
     }
 
