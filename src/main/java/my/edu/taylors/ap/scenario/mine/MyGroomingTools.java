@@ -213,62 +213,62 @@ public class MyGroomingTools {
             return "Pet breed is missing.";
         }
 
-        try{
-            /* Looks for the breed inside breeds.json file. */
-            service.sizeOf(breed);
-        }
-        /* Handles the exception if breed is not found. */
-        catch(MyGroomingExceptions.BreedNotFoundException e){
-            /* Returns error message. */
-            return e.getMessage();
-        }
-
-        try{
-            /* Looks for matching owner records in owners.json. */
-            if(owners.findWhere(o -> o.ownerId().equalsIgnoreCase(ownerId)).isEmpty()){
-                return "Owner is not found.";
+            try{
+                /* Looks for the breed inside breeds.json file. */
+                service.sizeOf(breed);
             }
-        }
-        /* Handles the exception if owner record cannot be retrieved. */
-        catch(DataAccessException e){
-            return "Unable to retrieve owner information";
-        }
+                /* Handles the exception if breed is not found. */
+            catch(MyGroomingExceptions.BreedNotFoundException e){
+                /* Returns error message. */
+                return e.getMessage();
+            }
 
-        try{
-            /* Retrieves all existing pet records. */
-            List<Pet> allPets = pets.findAll();
-            /*  Stores the highest existing pet ID number. */
-            int lastId = 0;
-
-            /* Loops through existing pet records. */
-            for(Pet p : allPets){
-                String id = p.petId();
-
-                /* Extracts the numerical part of the pet ID. */
-                int num = Integer.parseInt(id.substring(4));
-
-                /* Updates lastId if a higher ID number is found. */
-                if(num > lastId){
-                    lastId = num;
+            try{
+                /* Looks for matching owner records in owners.json. */
+                if(owners.findWhere(o -> o.ownerId().equalsIgnoreCase(ownerId)).isEmpty()){
+                    return "Owner is not found.";
                 }
             }
+                /* Handles the exception if owner record cannot be retrieved. */
+            catch(DataAccessException e){
+                return "Unable to retrieve owner information";
+            }
 
-            /* Generates a new pet ID.  */
-            String newPetId = String.format("PET-%03d", lastId + 1);
+            try{
+                /* Retrieves all existing pet records. */
+                List<Pet> allPets = pets.findAll();
+                /*  Stores the highest existing pet ID number. */
+                int lastId = 0;
 
-            /* Creates a new pet record. */
-            Pet newPet = new Pet(newPetId, name.trim(), breed.trim(), ownerId, 0);
+                /* Loops through existing pet records. */
+                for(Pet p : allPets){
+                    String id = p.petId();
 
-            /* Saves the new pet record inside the JSON file. */
-            pets.append(newPet);
+                    /* Extracts the numerical part of the pet ID. */
+                    int num = Integer.parseInt(id.substring(4));
 
-            /* Returns a successful registration message. */
-            return "Pet " + name.trim() + " has been successfully registered with ID " + newPetId + ".";
-        }
-        /* Handles errors when retrieving or saving pet information. */
-        catch(DataAccessException e){
-            return "Unable to retrieve or save pet information";
-        }
+                    /* Updates lastId if a higher ID number is found. */
+                    if(num > lastId){
+                        lastId = num;
+                    }
+            }
+
+                /* Generates a new pet ID.  */
+                String newPetId = String.format("PET-%03d", lastId + 1);
+
+                /* Creates a new pet record. */
+                Pet newPet = new Pet(newPetId, name.trim(), breed.trim(), ownerId, 0);
+
+                /* Saves the new pet record inside the JSON file. */
+                pets.append(newPet);
+
+                /* Returns a successful registration message. */
+                return "Pet " + name.trim() + " has been successfully registered with ID " + newPetId + ".";
+            }
+            /* Handles errors when retrieving or saving pet information. */
+            catch(DataAccessException e){
+                return "Unable to retrieve or save pet information";
+            }
 
     }
 
