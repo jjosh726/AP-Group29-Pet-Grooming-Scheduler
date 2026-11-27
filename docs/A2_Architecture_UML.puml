@@ -237,6 +237,8 @@ class ScopeInputGuardrail implements InputGuardrail {
     - block(reason: String, userFacing: String) : InputGuardrailResult
 }
 
+
+
 MyGroomingTools --> "1" MyGroomingService : - service
 MyGroomingService --> "1" MyGroomingRules : - rules {readOnly}
 MyGroomingService ..> Estimate : <<creates>>
@@ -271,13 +273,28 @@ MyGroomingTools ..> PetNotFoundException : throws
 
 ' GUARDRAILS
 class NoVetAdviceGuardrail implements OutputGuardrail {
-    {static} MEDICAL : Pattern {readOnly}
+    ~ {static} MEDICAL : Pattern {readOnly}
     - trace : TraceLogger {readOnly}
-    --
+
     + <<create>> NoVetAdviceGuardrail(trace : TraceLogger)
     + validate(AiMessage responseFromLLM) : OutputGuardrailResult
 }
 
+class ContentOutputGuardrail implements OutputGuardrail {
+    ~ {static} MALICIOUS : Pattern {readOnly}
+    - trace : TraceLogger {readOnly}
+
+    + <<create>> ContentOutputGuardrail(trace : TraceLogger)
+    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+}
+
+class PricingOutputGuardrail  implements OutputGuardrail {
+    ~ {static} COERCION : Pattern {readOnly}
+    - trace : TraceLogger {readOnly}
+
+    + <<create>> ContentOutputGuardrail(trace : TraceLogger)
+    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+}
 
 ' EXTRACTOR INTERFACE
 interface AppointmentExtractor {

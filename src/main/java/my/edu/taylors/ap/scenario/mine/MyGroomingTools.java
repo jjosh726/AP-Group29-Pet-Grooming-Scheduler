@@ -5,9 +5,12 @@ import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
 import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.scenario.common.DateTimes;
 import my.edu.taylors.ap.scenario.common.Money;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -68,25 +71,59 @@ public class MyGroomingTools {
             @P("the pet name or id, e.g. MOCHI or PET-001") String petNameOrId,
             @P("service code, e.g. FULL") String serviceCode
     ) throws RuleViolationException, DataAccessException {
-        Pet matchingPet = null;
-
-        for (Pet p : pets.findAll()) {
-            if (p.ownerId().equalsIgnoreCase(ownerId)
-                    && (p.name().equalsIgnoreCase(petNameOrId) || p.petId().equalsIgnoreCase(petNameOrId))) {
-                matchingPet = p;
-                break;
-            }
-        }
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
 
         // check if first visit
-        boolean firstVisit = matchingPet.visits() == 0;
-        return service.estimate(matchingPet.breed(), serviceCode, firstVisit).describe();
+        boolean firstVisit = myPet.visits() == 0;
+        return service.estimate(myPet.breed(), serviceCode, firstVisit).describe();
     }
 
     /* APPOINTMENT CRUD */
+
+    /*
+    * bookAppointment tool.
+    * it takes in the owners id from ToolMemoryId, either the pet name or id,
+    * a serviceCode, date and start time.
+    * */
     @Tool("Book a grooming appointment for one of the current owner's pets. Returns the appointment ID.")
-    public String bookAppointment() {
-        return "-";
+    public String bookAppointment(
+            @ToolMemoryId String ownerId,
+            @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,
+            @P("service code (e.g. FULL)") String serviceCode,
+            @P("date in the format yyyy-MM-dd") String date,
+            @P("start time for service in the format HH:mm") String startTime
+    ) throws RuleViolationException, DataAccessException {
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
+        Estimate est = service.estimate(myPet.breed(), serviceCode, myPet.visits() == 0);
+
+        LocalDate d = DateTimes.parseDate(date);
+        LocalTime t = DateTimes.parseTime(startTime);
+
+        List<Appointment> allAppointments = appointments.findAll();
+
+        // assignGroomer makes sure that
+        // 1. no overlapping appointments for same groomer
+        // 2. startTime is after or starting at 09:00
+        // 3. endTime is before or ending at 18:00
+        // 4. XL dogs start at 09:00
+        // otherwise it throws SlotNotAvailableException
+        Groomer assignedGroomer = service.assignGroomer(est.size(), d, t, est.minutes(), allAppointments);
+
+        Appointment newAppointment = new Appointment(
+                String.format("GR-%04d", allAppointments.size() + 1), // appointmentId
+                myPet.petId(), // petId
+                est.serviceCode(), // serviceCode
+                assignedGroomer.name(), // groomer name
+                d.toString(), // date
+                t.toString(), // start
+                t.plusMinutes(est.minutes()).toString(), // end
+                est.totalSen(), // priceSen
+                ownerId // ownerId
+        );
+
+        appointments.append(newAppointment);
+
+        return "Appointment " + newAppointment.appointmentId() + " booked with " + newAppointment.groomer() + " on " + newAppointment.date() + " " + newAppointment.start() + " - " + newAppointment.end() + ". Price " + Money.rm(newAppointment.priceSen()) + ".";
     }
 
     @Tool("Cancel an already booked grooming appointment for one of the current owner's pets.")

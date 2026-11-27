@@ -5,6 +5,8 @@ import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.GroomServiceNotFoundException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.BreedNotFoundException;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.SlotNotAvailableException;
+import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.PetNotFoundException;
+
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -86,7 +88,8 @@ public class MyGroomingService {
         return new Estimate(
                 groomService.code(), size, minutes,
                 groomService.basePriceSen(), surcharge, discount,
-                total);
+                total
+        );
     }
 
     public Groomer assignGroomer(String size, LocalDate date, LocalTime start, int minutes, List<Appointment> existing) throws RuleViolationException {
@@ -125,6 +128,30 @@ public class MyGroomingService {
         throw new SlotNotAvailableException(
             "P4", "No groomer who handles size " + size + " is free at " + start + " on " + date + "."
         );
+    }
+
+    /*
+    This service works towards finding a pet from a specific owner
+    this considers either a pet name or id given by the owner
+
+    utilized by the tools: bookAppointment and quote
+     */
+    public Pet findOwnPet(String ownerId, String petNameOrId, List<Pet> pets) throws RuleViolationException {
+        Pet matchingPet = null;
+
+        String wantedPet = petNameOrId.trim();
+
+        for (Pet p : pets) {
+            if (p.ownerId().equalsIgnoreCase(ownerId)
+                    && (p.name().equalsIgnoreCase(wantedPet) || p.petId().equalsIgnoreCase(wantedPet))) {
+                matchingPet = p;
+                break;
+            }
+        }
+
+        if (matchingPet == null) throw new PetNotFoundException(petNameOrId);
+
+        return matchingPet;
     }
 
     // check if a groomer is busy given a start time and end date

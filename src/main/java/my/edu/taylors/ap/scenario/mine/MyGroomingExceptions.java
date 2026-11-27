@@ -17,8 +17,8 @@ public class MyGroomingExceptions {
     }
 
     public static class PetNotFoundException extends RuleViolationException {
-        public PetNotFoundException(String petId) {
-            super("PET", "No pet with ID '" + petId + "' is registered to you. Please register the pet.");
+        public PetNotFoundException(String petNameOrId) {
+            super("PET", "No pet with ID or name '" + petNameOrId + "' is registered to you. Please register the pet.");
         }
     }
 
