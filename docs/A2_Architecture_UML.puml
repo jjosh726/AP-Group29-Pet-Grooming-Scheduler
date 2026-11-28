@@ -249,6 +249,9 @@ MyScenarioModule ..> MyGroomingRules : <<creates via from()>>
 MyScenarioModule ..> JsonStore : <<creates via of/seeded>>
 MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
 MyScenarioModule ..> NoVetAdviceGuardrail : <<creates>>
+MyScenarioModule ..> ContentOutputGuardrail : <<creates>>
+MyScenarioModule ..> PricingOutputGuardrail : <<creates>>
+
 MyScenarioModule ..> StructuredResult : <<creates>>
 
 ' GroomingRules
@@ -268,7 +271,7 @@ class MyGroomingRules <<record>> {
 
 ' MyGroomingService throws all the below exceptions
 MyGroomingService ..> RuleViolationException : throws
-MyGroomingTools ..> PetNotFoundException : throws
+MyGroomingTools ..> RuleViolationException : throws
 
 ' GUARDRAILS
 class NoVetAdviceGuardrail implements OutputGuardrail {
@@ -302,5 +305,34 @@ interface AppointmentExtractor {
 
 MyScenarioModule --> AppointmentExtractor : creates
 AppointmentExtractor ..> AppointmentRequest : returns
+
+class MyAccountService {
+    + register(name: String, phoneNo: String, email: String, password: String, existingOwners: List<Owner>): Owner
+    + login(email: String, password: String, existingOwners: List<Owner>): Owner
+    + nextOwnerId(List<Owner> existingOwner): String
+}
+
+class InvalidRegistrationException extends Exception {
+    + <<create>> InvalidRegistrationException(message: String)
+}
+
+class InvalidLoginException extends Exception {
+    + <<create>> InvalidLoginException()
+}
+
+class DuplicateEmailException extends Exception {
+    + <<create>> DuplicateEmailException(email: String)
+}
+
+class DuplicatePhoneNoException extends Exception {
+    + <<create>> DuplicatePhoneNoException(phoneNo: String)
+}
+
+MyAccountService ..> InvalidRegistrationException : throws
+MyAccountService ..> InvalidLoginException : throws
+MyAccountService ..> DuplicateEmailException : throws
+MyAccountService ..> DuplicatePhoneNoException : throws
+
+MyAccountService ..> Owner : <<creates>>
 
 @enduml
