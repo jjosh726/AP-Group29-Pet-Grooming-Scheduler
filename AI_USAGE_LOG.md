@@ -5,5 +5,7 @@ completion). Undeclared use is academic misconduct; declared use is assessed in 
 
 | Date       | Member   | Tool    | What I asked (short)                                                              | What I used from the answer       | Files affected |
 |------------|----------|---------|-----------------------------------------------------------------------------------|-----------------------------------|----------------|
+| 27/11/2026 | Josh  | Claude | How to calculate the minute difference between two LocalTime fields | the ChronoUnit.MINUTES.between line in reschedule method  | MyGroomingService |
+| 28/11/2026 | Josh  | Claude | Provide me the regex pattern for password and email so that I can validate it for owner registeration. | The regex for password and email matching | MyAccountService |
 | 29/11/2026 | Zendric  | ChatGpt | Rule P3 and P5 ambiguities and interpretation.  | Parts of the explanation . | None           |
 | 29/11/2026 | Zendric  | ChatGpt | Give me scenarios for me to check whether my AI is working for checkavailability. | The questions used to test the AI | None           |

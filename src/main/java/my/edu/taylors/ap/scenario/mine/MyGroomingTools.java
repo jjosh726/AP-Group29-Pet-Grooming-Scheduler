@@ -14,8 +14,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.List;
-
 public class MyGroomingTools {
     private final MyGroomingService service;
     private final JsonStore<Pet> pets;
@@ -304,4 +302,31 @@ public class MyGroomingTools {
             pets.append(newPet);
 
             /* Returns a successful registration message. */
-            return "Pet " + name.trim() + " has
+            return "Pet " + name.trim() + " has  been successfully registered with ID " + newPetId + ".";
+    }
+
+
+    @Tool("List the current owner's registered pets.")
+    public String myPets(@ToolMemoryId String ownerId) throws DataAccessException {
+        List<Pet> myPetsList = new ArrayList<>();
+
+        for (Pet p : pets.findAll()) {
+            if (p.ownerId().equalsIgnoreCase(ownerId)) {
+                myPetsList.add(p);
+            }
+        }
+
+        if (myPetsList.isEmpty()) return "You have no registered pets.";
+        else {
+            String myPetsString = "";
+
+            for (Pet p : myPetsList) {
+                if (!myPetsString.isEmpty()) myPetsString += "\n";
+
+                myPetsString += p.petId() + " " + p.name() + " (" + p.breed() + ", " + p.visits() + " previous visits)";
+            }
+
+            return myPetsString;
+        }
+    }
+}
