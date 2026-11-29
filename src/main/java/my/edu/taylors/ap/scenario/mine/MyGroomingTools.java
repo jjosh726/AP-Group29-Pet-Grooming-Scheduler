@@ -85,7 +85,7 @@ public class MyGroomingTools {
     * it takes in the owners id from ToolMemoryId, either the pet name or id,
     * a serviceCode, date and start time.
     * */
-    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the appointment ID.")
+    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the confirmed appointment booking information.")
     public String bookAppointment(
             @ToolMemoryId String ownerId,
             @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,

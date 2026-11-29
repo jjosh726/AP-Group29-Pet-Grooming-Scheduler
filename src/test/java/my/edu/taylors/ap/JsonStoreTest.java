@@ -55,7 +55,6 @@ class JsonStoreTest {
         assertEquals(1, JsonStore.of(seed, MenuItem.class).findAll().size());
     }
 
-    // TODO [A6] test that YOUR scenario's data files parse into YOUR record classes.
     @Test
     void scenarioSeedDataParses() throws Exception {
         assertEquals(4, JsonStore.of(Path.of("scenarios/s4-grooming/data/services.json"), GroomService.class).findAll().size());
