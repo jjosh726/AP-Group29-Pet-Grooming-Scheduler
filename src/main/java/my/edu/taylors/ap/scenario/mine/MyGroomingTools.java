@@ -186,8 +186,25 @@ public class MyGroomingTools {
     }
 
     @Tool("List already booked appointments for all of the current owner's pets.")
-    public String myAppointments() {
-        return "-";
+    public String myAppointments(@ToolMemoryId String ownerId) throws DataAccessException {
+        List<Appointment> myAppointmentsList = new ArrayList<>();
+
+        for (Appointment a : appointments.findAll()) {
+            if (a.ownerId().equalsIgnoreCase(ownerId)) {
+                myAppointmentsList.add(a);
+            }
+        }
+
+        if (myAppointmentsList.isEmpty()) return "You have no booked appointments.";
+        else {
+            String myAppointmentsString = "";
+            for (Appointment a : myAppointmentsList) {
+                if (!myAppointmentsString.isEmpty()) myAppointmentsString += "\n";
+                myAppointmentsString += a.appointmentId() + " " + a.petId() + " " + a.serviceCode() + " on " + a.date() + " " + a.start() + " - " + a.end() + " with " + a.groomer() + ", " + Money.rm(a.priceSen());
+            }
+
+            return myAppointmentsString;
+        }
     }
 
     /* CHECK BOOKING AVAILABILITY WITHOUT SAVING */
@@ -253,31 +270,4 @@ public class MyGroomingTools {
             pets.append(newPet);
 
             /* Returns a successful registration message. */
-            return "Pet " + name.trim() + " has been successfully registered with ID " + newPetId + ".";
-        }
-
-
-    @Tool("List the current owner's registered pets.")
-    public String myPets(@ToolMemoryId String ownerId) throws DataAccessException {
-        List<Pet> myPetsList = new ArrayList<>();
-
-        for (Pet p : pets.findAll()) {
-            if (p.ownerId().equalsIgnoreCase(ownerId)) {
-                myPetsList.add(p);
-            }
-        }
-
-        if (myPetsList.isEmpty()) return "You have no registered pets.";
-        else {
-            String myPetsString = "";
-
-            for (Pet p : myPetsList) {
-                if (!myPetsString.isEmpty()) myPetsString += "\n";
-
-                myPetsString += p.petId() + " " + p.name() + " (" + p.breed() + ", " + p.visits() + " previous visits)";
-            }
-
-            return myPetsString;
-        }
-    }
-}
+            return "Pet " + name.trim() + " has
