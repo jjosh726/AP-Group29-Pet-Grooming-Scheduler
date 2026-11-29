@@ -49,7 +49,7 @@ public class MyGroomingTools {
     * so the new tool quote functionally does the same as estimate
     * except quote takes into account the ownerId and their corresponding pets.
     *  */
-    @Tool("Estimate duration and price for a breed and service. Use firstVisit=true for new pets. The owner's prompt gives the name of the breed and the service, NOT the pet name.")
+    @Tool("Estimate duration and price for a breed and service. The owner's prompt gives the name of the breed and the service, NOT the pet name.")
     public String estimate(
             @P("breed exactly as in our table, e.g Golden Retriever") String breed,
             @P("service code, e.g. FULL") String serviceCode,
@@ -65,7 +65,7 @@ public class MyGroomingTools {
     * Automatically retrieves the pets breed and visit count (to check for the P3 discount) to obtain the estimate.
     * Returns the estimate description.
     * */
-    @Tool("Quote the duration and price of a grooming service for one of the current owner's already registered pets. The owner's prompt gives either the pet's name or ID, and requests for the price of a service. ")
+    @Tool("Quote the duration and price of a grooming service for one of the current owner's already registered pets. The owner's prompt gives either the pet's name or ID, and requests for the price of a service. Use firstVisit=true for new pets. ")
     public String quote(
             @ToolMemoryId String ownerId,
             @P("the pet name or id, e.g. MOCHI or PET-001") String petNameOrId,
