@@ -14,24 +14,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * TODO [A6] Persist each user's conversation to {@code runtime/memory/<userId>.json} so that it
- * survives a restart.
- * <p>
- * CURRENT BEHAVIOUR: messages are kept in a HashMap and lost when the app closes.
- * Replace the map with files. Useful API:
- * {@code ChatMessageSerializer.messagesToJson(messages)} and
- * {@code ChatMessageDeserializer.messagesFromJson(json)}.
- * Think about: unsafe characters in user ids (path traversal), half-written files if the app
- * crashes, and what to do with a corrupted file. Your design report must justify your choices.
-
- * TODO [A6] COMPLETED
- * Persists each user's conversation in its own JSON file: {@code runtime/memory/<userId>.json}.
- * <p>
- * LangChain4j calls {@link #updateMessages} after every exchange with the FULL current window
- * of messages (MessageWindowChatMemory evicts old ones first), so this store simply overwrites
- * the file. Restarting the app restores the conversation.
- */
 public class FileChatMemoryStore implements ChatMemoryStore {
 
     private final Path dir;

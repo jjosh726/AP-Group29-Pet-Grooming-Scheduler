@@ -140,7 +140,7 @@ public class MyGroomingService {
     utilized by the tools: bookAppointment and quote
      */
     public Pet findOwnPet(String ownerId, String petNameOrId, List<Pet> pets) throws RuleViolationException {
-        if (ownerId == null || petNameOrId == null) throw new AppointmentNotFoundException(petNameOrId);
+        if (ownerId == null || petNameOrId == null) throw new PetNotFoundException(petNameOrId);
         String wantedPet = petNameOrId.trim();
 
         for (Pet p : pets) {

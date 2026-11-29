@@ -24,8 +24,8 @@ class MyScenarioModule implements ScenarioModule {
     - trace: TraceLogger  {readOnly}
     - clock: Clock  {readOnly}
 
-    - myGroomingService: myService {readOnly}
-    - myGroomingTools: myTools  {readOnly}
+    - myService: myGroomingService {readOnly}
+    - myTools: myGroomingTools  {readOnly}
 
     - extractor: AppointmentExtractor {readOnly}
     - breedList: String {readOnly}
@@ -43,7 +43,7 @@ class MyScenarioModule implements ScenarioModule {
     + structuredActionLabel() : String
     + defaultUserId() : String
     + dataFiles() : List<Path>
-    + runStructured() : StructuredResult
+    + runStructured(userId: String, userText: String) : StructuredResult
 }
 
 class StructuredResult <<record>> {
@@ -54,8 +54,8 @@ class StructuredResult <<record>> {
     + committable() : boolean
 }
 
-MyScenarioModule --> "1" MyGroomingTools : - groomingTools
-MyScenarioModule --> "1" MyGroomingService : - service
+MyScenarioModule --> "1" MyGroomingTools : - myTools
+MyScenarioModule --> "1" MyGroomingService : - myService
 
 ' EXCEPTIONS
 class RuleViolationException extends Exception {
@@ -212,8 +212,8 @@ class MyGroomingTools {
 
     + <<create>> MyGroomingTools(service: MyGroomingService, pets: JsonStore<Pet>, appointments: JsonStore<Appointment>, owners: JsonStore<Owner>)
     + listServices() : String
-    + estimate(breed: String, serviceCode: String, boolean firstVisit) : String
-    + quote(ownerId: String, petNameOrId: String, serviceCode: String)
+    + estimate(breed: String, serviceCode: String, firstVisit: boolean ) : String
+    + quote(ownerId: String, petNameOrId: String, serviceCode: String): String
 
     + bookAppointment(ownerId: String, petId: String, serviceCode: String, date: String, startTime: String) : String
     + cancelAppointment(ownerId: String, petId: String, serviceCode: String, date: String) : String
@@ -248,7 +248,12 @@ MyGroomingService ..> Estimate : <<creates>>
 MyScenarioModule ..> MyGroomingRules : <<creates via from()>>
 MyScenarioModule ..> JsonStore : <<creates via of/seeded>>
 MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
+MyScenarioModule ..> OffTopicInputGuardrail : <<creates>>
+MyScenarioModule ..> DestructiveInputGuardrail : <<creates>>
 MyScenarioModule ..> NoVetAdviceGuardrail : <<creates>>
+MyScenarioModule ..> ContentOutputGuardrail : <<creates>>
+MyScenarioModule ..> PricingOutputGuardrail : <<creates>>
+
 MyScenarioModule ..> StructuredResult : <<creates>>
 
 ' GroomingRules
@@ -261,14 +266,15 @@ class MyGroomingRules <<record>> {
     - {static} SIZES: List<String> {readOnly}
     - {static} OPEN_MINUTE: int {readOnly}
     - {static} END_MINUTE: int {readOnly}
-    --
+
+    + {static} from(g: GroupProfile): MyGroomingRules
     + factorTenths(size: String): int
     + surchargeSen(size: String): int
 }
 
 ' MyGroomingService throws all the below exceptions
 MyGroomingService ..> RuleViolationException : throws
-MyGroomingTools ..> PetNotFoundException : throws
+MyGroomingTools ..> RuleViolationException : throws
 
 ' GUARDRAILS
 class NoVetAdviceGuardrail implements OutputGuardrail {
@@ -276,7 +282,7 @@ class NoVetAdviceGuardrail implements OutputGuardrail {
     - trace : TraceLogger {readOnly}
 
     + <<create>> NoVetAdviceGuardrail(trace : TraceLogger)
-    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+    + validate(responseFromLLM: AiMessage) : OutputGuardrailResult
 }
 
 class ContentOutputGuardrail implements OutputGuardrail {
@@ -284,23 +290,83 @@ class ContentOutputGuardrail implements OutputGuardrail {
     - trace : TraceLogger {readOnly}
 
     + <<create>> ContentOutputGuardrail(trace : TraceLogger)
-    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+    + validate(responseFromLLM: AiMessage) : OutputGuardrailResult
 }
 
 class PricingOutputGuardrail  implements OutputGuardrail {
     ~ {static} COERCION : Pattern {readOnly}
     - trace : TraceLogger {readOnly}
 
-    + <<create>> ContentOutputGuardrail(trace : TraceLogger)
-    + validate(AiMessage responseFromLLM) : OutputGuardrailResult
+    + <<create>> PricingOutputGuardrail(trace : TraceLogger)
+    + validate(responseFromLLM: AiMessage) : OutputGuardrailResult
+}
+
+class OffTopicInputGuardrail implements InputGuardrail {
+    + {static} MAX_CHARS: int {readOnly}
+    + {static} INJECTION: Pattern {readOnly}
+    - trace: TraceLogger {readOnly}
+
+    + <<create>> OffTopicInputGuardrail(trace: TraceLogger)
+    + validate(request: InputGuardrailRequest) : InputGuardrailResult
+    + validate(userMessage: UserMessage): InputGuardrailResult
+    ~ check(text: String) : InputGuardrailResult
+    - block(reason: String, userFacing: String) : InputGuardrailResult
+}
+
+class DestructiveInputGuardrail implements InputGuardrail {
+    + {static} MAX_CHARS: int {readOnly}
+    + {static} INJECTION: Pattern {readOnly}
+    - trace: TraceLogger {readOnly}
+
+    + <<create>> DestructiveInputGuardrail(trace: TraceLogger)
+    + validate(request: InputGuardrailRequest) : InputGuardrailResult
+    + validate(userMessage: UserMessage): InputGuardrailResult
+    ~ check(text: String) : InputGuardrailResult
+    - block(reason: String, userFacing: String) : InputGuardrailResult
 }
 
 ' EXTRACTOR INTERFACE
 interface AppointmentExtractor {
-  + extract(text: String, today: String): AppointmentRequest
+  + extract(text: String, today: String, breeds: String): AppointmentRequest
 }
 
 MyScenarioModule --> AppointmentExtractor : creates
 AppointmentExtractor ..> AppointmentRequest : returns
+
+note as AccountUiNote
+  Invoked by the JavaFX login/registration
+  UI enhancement (ui package)
+end note
+
+AccountUiNote .. MyAccountService
+
+class MyAccountService {
+    + register(name: String, phoneNo: String, email: String, password: String, confirmPassword: String, existingOwners: List<Owner>): Owner
+    + login(email: String, password: String, existingOwners: List<Owner>): Owner
+    + nextOwnerId(existingOwners: List<Owner>): String
+}
+
+class InvalidRegistrationException <<Exception>> extends Exception {
+    + <<create>> InvalidRegistrationException(message: String)
+}
+
+class InvalidLoginException <<Exception>> extends Exception {
+    + <<create>> InvalidLoginException()
+}
+
+class DuplicateEmailException <<Exception>> extends Exception {
+    + <<create>> DuplicateEmailException(email: String)
+}
+
+class DuplicatePhoneNoException <<Exception>> extends Exception {
+    + <<create>> DuplicatePhoneNoException(phoneNo: String)
+}
+
+MyAccountService ..> InvalidRegistrationException : throws
+MyAccountService ..> InvalidLoginException : throws
+MyAccountService ..> DuplicateEmailException : throws
+MyAccountService ..> DuplicatePhoneNoException : throws
+
+MyAccountService ..> Owner : <<creates>>
 
 @enduml

@@ -14,8 +14,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.util.List;
-
 public class MyGroomingTools {
     private final MyGroomingService service;
     private final JsonStore<Pet> pets;
@@ -51,7 +49,7 @@ public class MyGroomingTools {
     * so the new tool quote functionally does the same as estimate
     * except quote takes into account the ownerId and their corresponding pets.
     *  */
-    @Tool("Estimate duration and price for a breed and service. Use firstVisit=true for new pets. The owner's prompt gives the name of the breed and the service, NOT the pet name.")
+    @Tool("Estimate duration and price for a breed and service. The owner's prompt gives the name of the breed and the service, NOT the pet name.")
     public String estimate(
             @P("breed exactly as in our table, e.g Golden Retriever") String breed,
             @P("service code, e.g. FULL") String serviceCode,
@@ -67,7 +65,7 @@ public class MyGroomingTools {
     * Automatically retrieves the pets breed and visit count (to check for the P3 discount) to obtain the estimate.
     * Returns the estimate description.
     * */
-    @Tool("Quote the duration and price of a grooming service for one of the current owner's already registered pets. The owner's prompt gives either the pet's name or ID, and requests for the price of a service. ")
+    @Tool("Quote the duration and price of a grooming service for one of the current owner's already registered pets. The owner's prompt gives either the pet's name or ID, and requests for the price of a service. Use firstVisit=true for new pets. ")
     public String quote(
             @ToolMemoryId String ownerId,
             @P("the pet name or id, e.g. MOCHI or PET-001") String petNameOrId,
@@ -87,7 +85,7 @@ public class MyGroomingTools {
     * it takes in the owners id from ToolMemoryId, either the pet name or id,
     * a serviceCode, date and start time.
     * */
-    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the appointment ID.")
+    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the confirmed appointment booking information.")
     public String bookAppointment(
             @ToolMemoryId String ownerId,
             @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,
@@ -304,4 +302,31 @@ public class MyGroomingTools {
             pets.append(newPet);
 
             /* Returns a successful registration message. */
-            return "Pet " + name.trim() + " has
+            return "Pet " + name.trim() + " has  been successfully registered with ID " + newPetId + ".";
+    }
+
+
+    @Tool("List the current owner's registered pets.")
+    public String myPets(@ToolMemoryId String ownerId) throws DataAccessException {
+        List<Pet> myPetsList = new ArrayList<>();
+
+        for (Pet p : pets.findAll()) {
+            if (p.ownerId().equalsIgnoreCase(ownerId)) {
+                myPetsList.add(p);
+            }
+        }
+
+        if (myPetsList.isEmpty()) return "You have no registered pets.";
+        else {
+            String myPetsString = "";
+
+            for (Pet p : myPetsList) {
+                if (!myPetsString.isEmpty()) myPetsString += "\n";
+
+                myPetsString += p.petId() + " " + p.name() + " (" + p.breed() + ", " + p.visits() + " previous visits)";
+            }
+
+            return myPetsString;
+        }
+    }
+}

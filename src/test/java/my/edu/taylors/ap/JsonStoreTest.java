@@ -13,6 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import my.edu.taylors.ap.scenario.mine.Appointment;
+import my.edu.taylors.ap.scenario.mine.Breed;
+import my.edu.taylors.ap.scenario.mine.Groomer;
+import my.edu.taylors.ap.scenario.mine.Owner;
+import my.edu.taylors.ap.scenario.mine.Pet;
+import my.edu.taylors.ap.scenario.mine.GroomService;
+
 class JsonStoreTest {
 
     /** Any record works; your scenario has its own. */
@@ -48,9 +55,13 @@ class JsonStoreTest {
         assertEquals(1, JsonStore.of(seed, MenuItem.class).findAll().size());
     }
 
-    // TODO [A6] add a test that YOUR scenario's data files parse into YOUR record classes.
     @Test
     void scenarioSeedDataParses() throws Exception {
-        assertEquals(18, JsonStore.of(Path.of("scenarios/s1-kopitiam/data/menu.json"), my.edu.taylors.ap.scenario.kopitiam.MenuItem.class).findAll().size());
+        assertEquals(4, JsonStore.of(Path.of("scenarios/s4-grooming/data/services.json"), GroomService.class).findAll().size());
+        assertEquals(16, JsonStore.of(Path.of("scenarios/s4-grooming/data/breeds.json"), Breed.class).findAll().size());
+        assertEquals(3, JsonStore.of(Path.of("scenarios/s4-grooming/data/groomers.json"), Groomer.class).findAll().size());
+        assertEquals(3, JsonStore.of(Path.of("scenarios/s4-grooming/data/owners.json"), Owner.class).findAll().size());
+        assertEquals(5, JsonStore.of(Path.of("scenarios/s4-grooming/data/pets.json"), Pet.class).findAll().size());
+        assertEquals(2, JsonStore.of(Path.of("scenarios/s4-grooming/data/appointments.json"), Appointment.class).findAll().size());
     }
 }

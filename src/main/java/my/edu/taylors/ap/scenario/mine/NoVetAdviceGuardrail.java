@@ -1,4 +1,5 @@
 package my.edu.taylors.ap.scenario.mine;
 
-public record NoVetAdviceGuardrail() {
+public class NoVetAdviceGuardrail {
+    // to be implemented in part B2
 }
