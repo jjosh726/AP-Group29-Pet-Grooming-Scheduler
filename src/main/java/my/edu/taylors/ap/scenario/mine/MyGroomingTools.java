@@ -209,8 +209,42 @@ public class MyGroomingTools {
 
     /* CHECK BOOKING AVAILABILITY WITHOUT SAVING */
     @Tool("Check whether a groomer has no appointments in the given timeframe and is available for an appointment.")
-    public String checkAvailability() {
-        return "-";
+    public String checkAvailability(
+            @ToolMemoryId String ownerId,
+            @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,
+            @P("service code (e.g. FULL)") String serviceCode,
+            @P("date in the format yyyy-MM-dd") String date,
+            @P("start time for service in the format HH:mm") String startTime)
+            throws RuleViolationException, DataAccessException {
+
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
+
+        Estimate est = service.estimate(
+                myPet.breed(), serviceCode, myPet.visits() == 0);
+
+        LocalDate d = DateTimes.parseDate(date);
+        LocalTime t = DateTimes.parseTime(startTime);
+
+        List<Appointment> allAppointments = appointments.findAll();
+
+        // Check whether a suitable groomer is available
+        Groomer assignedGroomer = service.assignGroomer(
+                est.size(), d, t, est.minutes(), allAppointments);
+
+        // Calculate the ending time
+        LocalTime endTime = t.plusMinutes(est.minutes());
+
+        // Return availability without saving an appointment
+        return "Status: AVAILABLE"
+                + "\nPet: " + myPet.name()
+                + "\nService: " + est.serviceCode()
+                + "\nGroomer: " + assignedGroomer.name()
+                + "\nDate: " + d
+                + "\nStart Time: " + t
+                + "\nEnd Time: " + endTime
+                + "\nDuration: " + est.minutes() + " minutes"
+                + "\nEstimated Price: " + Money.rm(est.totalSen())
+                + "\nNo appointment has been booked.";
     }
 
     /* PET RELATED ACTIONS */
