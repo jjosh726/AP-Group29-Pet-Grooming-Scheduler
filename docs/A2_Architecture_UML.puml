@@ -341,7 +341,7 @@ end note
 AccountUiNote .. MyAccountService
 
 class MyAccountService {
-    + register(name: String, phoneNo: String, email: String, password: String, existingOwners: List<Owner>): Owner
+    + register(name: String, phoneNo: String, email: String, password: String, confirmPassword: String, existingOwners: List<Owner>): Owner
     + login(email: String, password: String, existingOwners: List<Owner>): Owner
     + nextOwnerId(existingOwners: List<Owner>): String
 }

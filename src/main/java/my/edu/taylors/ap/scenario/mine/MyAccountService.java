@@ -16,11 +16,17 @@ public class MyAccountService {
     * when registering, do not use real passwords.
     * */
 
-    public Owner register(String name, String phoneNo, String email, String password, List<Owner> existingOwners) throws Exception {
+    public Owner register(String name, String phoneNo, String email, String password, String confirmPassword,  List<Owner> existingOwners) throws Exception {
 
         if (name.trim().isEmpty() || phoneNo.trim().isEmpty() || email.trim().isEmpty() || password.trim().isEmpty()) {
             throw new InvalidRegistrationException("Please fill in every field.");
         }
+
+
+        /*
+         * as this is just a prototype demo, passwords are not hashed, and all user data are stored in owners.json.
+         * when registering, do not use real passwords.
+         */
 
         // match phone number and email with regex
         if (!phoneNo.matches("[0-9+ -]{7,15}")) {
@@ -28,6 +34,9 @@ public class MyAccountService {
         }
         if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new InvalidRegistrationException("Email address is not valid.");
+        }
+        if (!password.equals(confirmPassword)) {
+            throw new InvalidRegistrationException("Password and confirm password provided is not the same.");
         }
 
         // password should be 8 or more characters.
