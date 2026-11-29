@@ -186,14 +186,65 @@ public class MyGroomingTools {
     }
 
     @Tool("List already booked appointments for all of the current owner's pets.")
-    public String myAppointments() {
-        return "-";
+    public String myAppointments(@ToolMemoryId String ownerId) throws DataAccessException {
+        List<Appointment> myAppointmentsList = new ArrayList<>();
+
+        for (Appointment a : appointments.findAll()) {
+            if (a.ownerId().equalsIgnoreCase(ownerId)) {
+                myAppointmentsList.add(a);
+            }
+        }
+
+        if (myAppointmentsList.isEmpty()) return "You have no booked appointments.";
+        else {
+            String myAppointmentsString = "";
+            for (Appointment a : myAppointmentsList) {
+                if (!myAppointmentsString.isEmpty()) myAppointmentsString += "\n";
+                myAppointmentsString += a.appointmentId() + " " + a.petId() + " " + a.serviceCode() + " on " + a.date() + " " + a.start() + " - " + a.end() + " with " + a.groomer() + ", " + Money.rm(a.priceSen());
+            }
+
+            return myAppointmentsString;
+        }
     }
 
     /* CHECK BOOKING AVAILABILITY WITHOUT SAVING */
     @Tool("Check whether a groomer has no appointments in the given timeframe and is available for an appointment.")
-    public String checkAvailability() {
-        return "-";
+    public String checkAvailability(
+            @ToolMemoryId String ownerId,
+            @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,
+            @P("service code (e.g. FULL)") String serviceCode,
+            @P("date in the format yyyy-MM-dd") String date,
+            @P("start time for service in the format HH:mm") String startTime)
+            throws RuleViolationException, DataAccessException {
+
+        Pet myPet = service.findOwnPet(ownerId, petNameOrId, pets.findAll());
+
+        Estimate est = service.estimate(
+                myPet.breed(), serviceCode, myPet.visits() == 0);
+
+        LocalDate d = DateTimes.parseDate(date);
+        LocalTime t = DateTimes.parseTime(startTime);
+
+        List<Appointment> allAppointments = appointments.findAll();
+
+        // Check whether a suitable groomer is available
+        Groomer assignedGroomer = service.assignGroomer(
+                est.size(), d, t, est.minutes(), allAppointments);
+
+        // Calculate the ending time
+        LocalTime endTime = t.plusMinutes(est.minutes());
+
+        // Return availability without saving an appointment
+        return "Status: AVAILABLE"
+                + "\nPet: " + myPet.name()
+                + "\nService: " + est.serviceCode()
+                + "\nGroomer: " + assignedGroomer.name()
+                + "\nDate: " + d
+                + "\nStart Time: " + t
+                + "\nEnd Time: " + endTime
+                + "\nDuration: " + est.minutes() + " minutes"
+                + "\nEstimated Price: " + Money.rm(est.totalSen())
+                + "\nNo appointment has been booked.";
     }
 
     /* PET RELATED ACTIONS */
@@ -253,31 +304,4 @@ public class MyGroomingTools {
             pets.append(newPet);
 
             /* Returns a successful registration message. */
-            return "Pet " + name.trim() + " has been successfully registered with ID " + newPetId + ".";
-        }
-
-
-    @Tool("List the current owner's registered pets.")
-    public String myPets(@ToolMemoryId String ownerId) throws DataAccessException {
-        List<Pet> myPetsList = new ArrayList<>();
-
-        for (Pet p : pets.findAll()) {
-            if (p.ownerId().equalsIgnoreCase(ownerId)) {
-                myPetsList.add(p);
-            }
-        }
-
-        if (myPetsList.isEmpty()) return "You have no registered pets.";
-        else {
-            String myPetsString = "";
-
-            for (Pet p : myPetsList) {
-                if (!myPetsString.isEmpty()) myPetsString += "\n";
-
-                myPetsString += p.petId() + " " + p.name() + " (" + p.breed() + ", " + p.visits() + " previous visits)";
-            }
-
-            return myPetsString;
-        }
-    }
-}
+            return "Pet " + name.trim() + " has
