@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.image.Image?>
+<HBox prefWidth="1280" prefHeight="800" minHeight="760"
+      styleClass="app-root, owner-theme"
+      stylesheets="@../css/styles.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.shared.RegisterController">
+
+    <!-- LEFT: branding -->
+    <VBox fx:id="brandPanel" alignment="CENTER" prefWidth="640" spacing="8" HBox.hgrow="ALWAYS">
+        <ImageView fx:id="brandLogo" fitHeight="137.0" fitWidth="151.0" preserveRatio="true">
+            <image>
+                <Image url="@../assets/branding/pawsome_grooming_logo_white.png" />
+            </image>
+        </ImageView>
+        <ImageView fx:id="brandTitle" fitHeight="67.0" fitWidth="590.0" preserveRatio="true">
+            <image>
+                <Image url="@../assets/branding/pawsome_grooming_title.png" />
+            </image>
+        </ImageView>
+        <Label styleClass="brand-subtitle" text="Every pet deserves a spa day." />
+    </VBox>
+
+    <!-- RIGHT: form card -->
+    <StackPane prefWidth="400" HBox.hgrow="ALWAYS">
+        <padding><Insets top="40" right="36" bottom="40" left="0"/></padding>
+
+        <VBox fx:id="registerCard" styleClass="main-panel, auth-card">
+            <VBox fx:id="registerForm" alignment="CENTER" spacing="12" VBox.vgrow="ALWAYS">
+                <padding><Insets left="30" right="30"/></padding>
+
+                <VBox alignment="CENTER" spacing="2">
+                    <Label text="Create your Account" styleClass="page-title" maxWidth="Infinity" alignment="CENTER"/>
+                    <Label text="Sign up to book your pet’s first groom" styleClass="auth-subtitle"
+                           maxWidth="Infinity" alignment="CENTER"/>
+                    <Label text="NOTE: As this is a prototype system, passwords are not hashed. Do not use real passwords to register." styleClass="auth-subtitle"
+                           maxWidth="Infinity" alignment="CENTER"/>
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label text="Your Name" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/name_logo.png" />
+                                </image>
+                            </ImageView>
+                            <TextField fx:id="nameField" prefHeight="43.0" promptText="Enter your Name"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label text="Your Email" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/email_logo.png" />
+                                </image>
+                            </ImageView>
+                            <TextField fx:id="emailField" prefHeight="43.0" promptText="Enter your Email Address"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label text="Your Phone Number" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/phone_logo.png" />
+                                </image>
+                            </ImageView>
+                            <TextField fx:id="phoneField" prefHeight="43.0" promptText="Enter your Phone Number"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label text="Your Password" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/password_logo.png" />
+                                </image>
+                            </ImageView>
+                            <PasswordField fx:id="passwordField" prefHeight="43.0" promptText="Enter your Password"
+                                           styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label text="Confirm Password" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/password_logo.png" />
+                                </image>
+                            </ImageView>
+                            <PasswordField fx:id="confirmPasswordField" prefHeight="43.0" promptText="Confirm your Password"
+                                           styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <Label fx:id="errorLabel" styleClass="auth-error" visible="false" managed="false"
+                       wrapText="true" maxWidth="Infinity"/>
+
+                <VBox>
+                    <padding><Insets top="8" bottom="4"/></padding>
+                    <Button fx:id="registerButton" text="Register Now" styleClass="btn-primary"
+                            maxWidth="Infinity" prefHeight="49" defaultButton="true"
+                            onAction="#handleRegister"/>
+                </VBox>
+
+                <HBox alignment="CENTER" spacing="4">
+                    <Label text="Already have an Account?" styleClass="auth-label"/>
+                    <Hyperlink fx:id="loginLink" text="Log in" styleClass="auth-link"
+                               onAction="#goToLogin"/>
+                </HBox>
+            </VBox>
+
+            <Hyperlink fx:id="groomerEntryLink" text="Enter Groomer View" styleClass="auth-muted-link"
+                       maxWidth="Infinity" alignment="CENTER" onAction="#goToGroomerEntry"/>
+        </VBox>
+    </StackPane>
+</HBox>

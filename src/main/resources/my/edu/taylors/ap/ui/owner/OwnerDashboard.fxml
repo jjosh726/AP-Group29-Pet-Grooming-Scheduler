@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="dashboardScroll" styleClass="chat-scroll"
+            fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.owner.OwnerDashboardController">
+
+    <VBox fx:id="dashboardWrapper">
+        <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+        <VBox fx:id="dashboardPanel" styleClass="main-panel" spacing="22" VBox.vgrow="ALWAYS">
+
+            <!-- ===== HEADER ===== -->
+            <HBox alignment="TOP_LEFT">
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label fx:id="welcomeTitleLabel" text="Hello, Josh!" styleClass="page-title"/>
+                    <Label text="Your Pet Care Dashboard" styleClass="page-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <!-- ===== STAT CARDS ===== -->
+            <HBox fx:id="statCardsRow" spacing="30">
+                <VBox fx:id="petsCard" styleClass="card, card-peach" prefWidth="270" prefHeight="139" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="card-header">
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true"/>
+                        <Label text="Your Pets" styleClass="card-header"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="14" VBox.vgrow="ALWAYS">
+                        <Label fx:id="petCountLabel" text="0" styleClass="stat-number"/>
+                        <Label text="registered pets" styleClass="stat-caption"/>
+                    </HBox>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Button fx:id="viewPetsButton" text="View My Pets &#8594;" styleClass="link-button" onAction="#handleViewPets"/>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="appointmentsCard" styleClass="card, card-blue" prefWidth="270" prefHeight="139" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="card-header">
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true"/>
+                        <Label text="Your Appointments" styleClass="card-header"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="14" VBox.vgrow="ALWAYS">
+                        <Label fx:id="appointmentCountLabel" text="0" styleClass="stat-number"/>
+                        <Label text="registered appointments" styleClass="stat-caption"/>
+                    </HBox>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Button fx:id="viewAppointmentsButton" text="View My Appointments &#8594;" styleClass="link-button"
+                                onAction="#handleViewAppointments"/>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="groomersCard" styleClass="card, card-lavender" prefWidth="331" prefHeight="139" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="card-header">
+                        <ImageView fitWidth="24" fitHeight="22" preserveRatio="true"/>
+                        <Label text="Meet Our Groomers!" styleClass="card-header"/>
+                    </HBox>
+                    <VBox spacing="8" VBox.vgrow="ALWAYS">
+                        <Label fx:id="groomerNamesLabel" text="Mei | Kenji | Farah" styleClass="stat-caption"/>
+                        <Label text="Caring Hands&#10;For Your Pet Friends" styleClass="muted-text"/>
+                    </VBox>
+<!--                    <HBox alignment="CENTER_RIGHT">-->
+<!--                        <Button fx:id="viewGroomersButton" text="View Groomers &#8594;" styleClass="link-button"-->
+<!--                                onAction="#handleViewGroomers"/>-->
+<!--                    </HBox>-->
+                </VBox>
+            </HBox>
+
+            <!-- ===== GROOMING SERVICES ===== -->
+            <VBox spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <ImageView fitWidth="22" fitHeight="18" preserveRatio="true"/>
+                    <Label text="Our Grooming Services" styleClass="section-title"/>
+                </HBox>
+
+                <HBox fx:id="servicesContainer" spacing="13">
+                    <!--
+                    <VBox styleClass="service-card" prefWidth="230" prefHeight="155" HBox.hgrow="ALWAYS">
+                        <VBox>
+                            <Label text="BATH" styleClass="service-code"/>
+                            <Label text="Bath and Blow-dry" styleClass="service-name"/>
+                        </VBox>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <VBox spacing="4">
+                            <HBox>
+                                <Label text="Base Minutes" styleClass="service-detail-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="45" styleClass="service-detail-value"/>
+                            </HBox>
+                            <HBox>
+                                <Label text="Base Price" styleClass="service-detail-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="RM45.00" styleClass="service-detail-value"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                    -->
+                </HBox>
+            </VBox>
+
+            <!-- ===== BOTTOM ROW ===== -->
+            <HBox fx:id="infoRow" spacing="41">
+
+                <VBox spacing="40" prefWidth="380" HBox.hgrow="ALWAYS">
+                    <VBox fx:id="locationCard" styleClass="card, card-peach" prefHeight="138">
+                        <HBox styleClass="card-header">
+                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true"/>
+                            <Label text="Our Location" styleClass="card-header"/>
+                        </HBox>
+                        <Label fx:id="locationNameLabel" text="Pawsome Grooming Studio" styleClass="stat-caption"/>
+                        <Label fx:id="locationAddressLabel" text="1, Jln Yew, 47500 Subang Jaya, Selangor"
+                               styleClass="muted-text" wrapText="true"/>
+                        <HBox alignment="CENTER_RIGHT" VBox.vgrow="ALWAYS">
+<!--                            <Button fx:id="openMapButton" text="Open in Google Map" styleClass="map-link"-->
+<!--                                    onAction="#handleOpenMap"/>-->
+                        </HBox>
+                    </VBox>
+
+                    <VBox fx:id="hoursCard" styleClass="card, card-hours" prefHeight="138">
+                        <HBox styleClass="card-header">
+                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true"/>
+                            <Label text="Operating Hours" styleClass="card-header"/>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label fx:id="closedDayLabel" text="Monday" styleClass="body-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="closedStatusLabel" text="Closed" styleClass="closed-text"/>
+                        </HBox>
+                        <Separator styleClass="section-divider"/>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label fx:id="openDaysLabel" text="Tuesday - Sunday" styleClass="body-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="openHoursLabel" text="9:00 AM - 6:00 PM" styleClass="body-text"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+                <VBox fx:id="policyCard" styleClass="card, card-policy" spacing="10" prefWidth="530" HBox.hgrow="ALWAYS">
+                    <HBox styleClass="card-header">
+                        <ImageView fitWidth="24" fitHeight="24" preserveRatio="true"/>
+                        <Label text="Care Policy" styleClass="card-header"/>
+                    </HBox>
+
+                    <GridPane fx:id="policyGrid" hgap="20" vgap="6">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <TitledPane text="We are groomers, not vets" styleClass="faq-item" animated="false" expanded="false"
+                                    maxWidth="Infinity" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Our groomers are trained in handling and grooming, not in veterinary medicine. If we notice skin redness, lumps, ear discharge, fleas or injuries, we will tell you what we saw, but we cannot diagnose conditions or recommend medicines. Please consult a veterinarian." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Behaviour" styleClass="faq-item" animated="false" expanded="false"
+                                    maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="If a pet becomes too stressed to continue, we stop the groom and charge only for the work completed. Muzzles are used only when necessary for safety." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Pets we cannot groom" styleClass="faq-item" animated="false" expanded="false"
+                                    maxWidth="Infinity" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="We cannot groom pets that are unwell, pets that have had surgery in the last 14 days, or female dogs in heat." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Fleas &amp; Ticks" styleClass="faq-item" animated="false" expanded="false"
+                                    maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="If fleas or ticks are found, the pet is bathed with a gentle shampoo and the table is disinfected. An extra cleaning fee of RM20.00 applies." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                    </GridPane>
+
+                    <HBox styleClass="card-header">
+                        <padding><Insets top="6"/></padding>
+                        <ImageView fitWidth="24" fitHeight="24" preserveRatio="true"/>
+                        <Label text="Frequently Asked Questions (FAQs)" styleClass="card-header"/>
+                    </HBox>
+
+                    <VBox fx:id="faqContainer" spacing="6">
+                        <TitledPane text="Why do larger dogs cost more?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="Large and extra-large breeds take more time and more product, so a size surcharge is added to the base price." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Is there a discount for new customers?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="Yes, a pet's first visit receives a discount on the base price of the service. The size surcharge is not discounted." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Can I book back-to-back services for two pets?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="Yes. Book each pet separately; we will try to assign them to the same groomer.
+" styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="How do I pay?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="Cash, card and DuitNow QR are accepted when you collect your pet." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="Do you accept walk-ins?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="Only for nail trims, and only when a groomer is free." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                        <TitledPane text="What if I am late?" styleClass="faq-item" animated="false" expanded="false">
+                            <Label text="If you arrive more than 20 minutes late, we may need to reschedule your appointment." styleClass="faq-answer" wrapText="true"/>
+                        </TitledPane>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

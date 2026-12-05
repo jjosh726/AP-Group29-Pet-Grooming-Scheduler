@@ -22,7 +22,6 @@ public class MyAccountService {
             throw new InvalidRegistrationException("Please fill in every field.");
         }
 
-
         /*
          * as this is just a prototype demo, passwords are not hashed, and all user data are stored in owners.json.
          * when registering, do not use real passwords.

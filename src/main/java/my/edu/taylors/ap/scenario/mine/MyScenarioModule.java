@@ -167,4 +167,25 @@ public class MyScenarioModule implements ScenarioModule {
         //           4. return new StructuredResult(summary, () -> yourTools.commitSomething(...))
         throw new RuleViolationException("TODO", "Structured output is not implemented yet (Part B, task B3).");
     }
+
+    // to be called by controllers to obtain stores/data
+
+    public JsonStore<Owner> ownerStore() {
+        return owners;
+    }
+
+    public JsonStore<Pet> petStore() {
+        return pets;
+    }
+
+    public JsonStore<Appointment> appointmentStore() {
+        return appointments;
+    }
+
+    public List<GroomService> services() { return myService.services(); }
+
+    public List<Breed> breeds() { return myService.breeds(); }
+
+    public List<Groomer> groomers() { return myService.groomers(); }
+
 }

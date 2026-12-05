@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<?import java.lang.String?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextArea?>
+<HBox fx:id="chatRoot" styleClass="main-panel" spacing="10"
+      maxWidth="Infinity" maxHeight="Infinity"
+      stylesheets="@../css/styles.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.owner.AgentPawChatController">
+    <VBox fx:id="chatColumn" spacing="10" minWidth="0" HBox.hgrow="ALWAYS">
+        <!-- ===== HEADER ===== -->
+        <HBox fx:id="headerBar" alignment="CENTER_LEFT" spacing="10">
+            <padding><Insets left="43" right="43"/></padding>
+            <ImageView fx:id="headerLogo" fitWidth="22" fitHeight="20" preserveRatio="true"/>
+            <Label text="Agent Paw" styleClass="profile-name"/>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <Button fx:id="newChatButton" text="New Chat" styleClass="btn-secondary" onAction="#handleNewChat"/>
+            <Button fx:id="agentTraceButton" text="Agent Trace" styleClass="btn-primary" onAction="#handleAgentTrace"/>
+            <Button fx:id="dataButton" text="Data" styleClass="btn-primary" onAction="#handleDataSection"/>
+        </HBox>
+
+        <!-- ===== BODY ===== -->
+        <StackPane VBox.vgrow="ALWAYS">
+            <padding><Insets left="43" right="43"/></padding>
+
+            <!-- Welcome state -->
+            <VBox fx:id="welcomeContainer" alignment="CENTER" spacing="40">
+                <VBox fx:id="agentPawWelcomeContainer" alignment="CENTER" spacing="20">
+                    <ImageView fx:id="agentPawAvatar" fitWidth="161" fitHeight="147" preserveRatio="true">
+                        <image>
+                            <Image url="@../assets/logo/chat/agent_paw_logo.png" />
+                        </image>
+                    </ImageView>
+                    <VBox alignment="CENTER" spacing="8">
+                        <Label fx:id="greetingLabel" text="Hi there! Agent Paw at your service." styleClass="page-title"/>
+                        <Label text="How can I help you today?" styleClass="body-text"/>
+                    </VBox>
+                </VBox>
+
+                <HBox fx:id="actionCardContainer" alignment="CENTER" spacing="10">
+                    <Button fx:id="bookCardButton" styleClass="action-card, action-card-blue" userData="bookAppointment"
+                            prefWidth="204" prefHeight="130" contentDisplay="GRAPHIC_ONLY"
+                            onAction="#handleActionCardClick">
+                        <userData><String fx:value="I want to book an appointment."/></userData>
+                        <graphic>
+                            <VBox spacing="10" alignment="BOTTOM_LEFT" prefWidth="184" prefHeight="108">
+                                <ImageView fitWidth="25" fitHeight="25" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../assets/logo/chat/chat_suggestion_1.png" />
+                                    </image>
+                                </ImageView>
+                                <VBox spacing="4">
+                                    <Label text="Book an Appointment" styleClass="action-card-title"/>
+                                    <Label text="Schedule your pet for one of our services." styleClass="action-card-text"
+                                           wrapText="true" prefWidth="184"/>
+                                </VBox>
+                            </VBox>
+                        </graphic>
+                    </Button>
+
+                    <Button fx:id="registerPetCardButton" styleClass="action-card, action-card-purple" userData="registerPet"
+                            prefWidth="204" prefHeight="130" contentDisplay="GRAPHIC_ONLY"
+                            onAction="#handleActionCardClick">
+                        <userData><String fx:value="I want to register a new pet."/></userData>
+                        <graphic>
+                            <VBox spacing="10" alignment="BOTTOM_LEFT" prefWidth="184" prefHeight="108">
+                                <ImageView fitWidth="25" fitHeight="25" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../assets/logo/chat/chat_suggestion_2.png" />
+                                    </image>
+                                </ImageView>
+                                <VBox spacing="4">
+                                    <Label text="Register a New Pet" styleClass="action-card-title"/>
+                                    <Label text="New pet? Share their name and breed, and I’ll add them!" styleClass="action-card-text"
+                                           wrapText="true" prefWidth="184"/>
+                                </VBox>
+                            </VBox>
+                        </graphic>
+                    </Button>
+
+                    <Button fx:id="servicesCardButton" styleClass="action-card, action-card-pink" userData="services"
+                            prefWidth="204" prefHeight="130" contentDisplay="GRAPHIC_ONLY"
+                            onAction="#handleActionCardClick">
+                        <userData><String fx:value="What grooming services do you offer?"/></userData>
+                        <graphic>
+                            <VBox spacing="10" alignment="BOTTOM_LEFT" prefWidth="184" prefHeight="108">
+                                <ImageView fitWidth="25" fitHeight="25" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../assets/logo/chat/chat_suggestion_3.png" />
+                                    </image>
+                                </ImageView>
+                                <VBox spacing="4">
+                                    <Label text="Learn about our Services" styleClass="action-card-title"/>
+                                    <Label text="Want to know more about our grooming services?" styleClass="action-card-text"
+                                           wrapText="true" prefWidth="184"/>
+                                </VBox>
+                            </VBox>
+                        </graphic>
+                    </Button>
+
+                    <Button fx:id="policiesCardButton" styleClass="action-card, action-card-coral" userData="policies"
+                            prefWidth="204" prefHeight="130" contentDisplay="GRAPHIC_ONLY"
+                            onAction="#handleActionCardClick">
+                        <userData><String fx:value="What are your grooming policies?"/></userData>
+                        <graphic>
+                            <VBox spacing="10" alignment="BOTTOM_LEFT" prefWidth="184" prefHeight="108">
+                                <ImageView fitWidth="25" fitHeight="25" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../assets/logo/chat/chat_suggestion_4.png" />
+                                    </image>
+                                </ImageView>
+                                <VBox spacing="4">
+                                    <Label text="Our Grooming Policies" styleClass="action-card-title"/>
+                                    <Label text="I’ll share what policies we follow for your pet." styleClass="action-card-text"
+                                           wrapText="true" prefWidth="184"/>
+                                </VBox>
+                            </VBox>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </VBox>
+
+            <!-- hidden until the first message is sent -->
+            <ScrollPane fx:id="chatScrollPane" styleClass="chat-scroll"
+                        fitToWidth="true" hbarPolicy="NEVER"
+                        visible="false" managed="false">
+                <VBox fx:id="messagesContainer" spacing="20">
+                    <padding><Insets top="10" bottom="10"/></padding>
+
+                    <!--
+                    <HBox alignment="CENTER_RIGHT">
+                        <Label text="How much does a full groom cost?" styleClass="chat-bubble-user"
+                               wrapText="true" maxWidth="600"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="We offer the following grooming services: ..." styleClass="chat-bubble-ai"
+                               wrapText="true" maxWidth="581"/>
+                    </HBox>
+                    -->
+                </VBox>
+            </ScrollPane>
+        </StackPane>
+
+        <!-- ===== BOTTOM BAR ===== -->
+        <VBox fx:id="inputBar" spacing="7">
+            <padding><Insets top="0" right="43" bottom="18" left="43"/></padding>
+
+            <ScrollPane styleClass="chat-scroll" fitToHeight="true"
+                        hbarPolicy="NEVER" vbarPolicy="NEVER" prefHeight="44" minHeight="44">
+                <HBox fx:id="suggestionChips" spacing="10" alignment="CENTER_LEFT">
+                    <padding><Insets top="3" bottom="3"/></padding>
+                    <Button text="How much does a full groom cost?" styleClass="chat-chip" onAction="#handleSuggestionClick"/>
+                    <Button text="How long does a de-shed take?" styleClass="chat-chip" onAction="#handleSuggestionClick"/>
+                    <Button text="I want to know more about the booking process." styleClass="chat-chip" onAction="#handleSuggestionClick"/>
+                    <Button text="Tell me a fun fact!" styleClass="chat-chip" onAction="#handleSuggestionClick"/>
+                </HBox>
+            </ScrollPane>
+
+            <VBox styleClass="chat-input-box" spacing="6">
+                <TextField fx:id="messageInput" promptText="Ask me anything..." onAction="#handleSend"/>
+                <HBox alignment="CENTER_RIGHT" spacing="10">
+                    <Label fx:id="statusLabel" styleClass="muted-text"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="sendButton" text="&#8593;" styleClass="send-button" onAction="#handleSend"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </VBox>
+
+    <VBox fx:id="inspectorPanel" styleClass="inspector-panel" spacing="8"
+          prefWidth="380" minWidth="380" maxWidth="380" visible="false" managed="false">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="Inspector" styleClass="section-title"/>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <Button text="&#10005;" styleClass="btn-secondary" onAction="#handleCloseInspector"/>
+        </HBox>
+
+        <TabPane fx:id="inspectorTabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <Tab text="Agent Trace">
+                <ListView fx:id="traceListView" styleClass="inspector-mono"/>
+            </Tab>
+            <Tab text="Data">
+                <VBox spacing="6">
+                    <HBox spacing="6">
+                        <ComboBox fx:id="dataFileCombo" styleClass="text-input" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefreshData"/>
+                    </HBox>
+                    <TextArea fx:id="dataTextArea" styleClass="inspector-mono" editable="false" VBox.vgrow="ALWAYS"/>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </VBox>
+</HBox>

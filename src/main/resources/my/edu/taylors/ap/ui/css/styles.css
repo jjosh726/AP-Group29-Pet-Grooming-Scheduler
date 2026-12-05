@@ -1,0 +1,623 @@
+/* --------------------------------------------------------------------------
+   1. colours and fonts
+   -------------------------------------------------------------------------- */
+.root {
+    /* Text colours */
+    -pg-navy:         #32496b;   /* titles, nav text, headings */
+    -pg-text:         #465060;   /* body text on cards */
+    -pg-muted:        #657790;   /* small labels ("Main Menu", "Account") */
+    -pg-placeholder:  #7e8692;   /* input hints, chip text */
+    -pg-link:         #7e489d;   /* "View More", "Go To Appointment" */
+
+    /* Lines and borders */
+    -pg-border:       #d9d9d9;   /* inputs, chips, owner cards */
+    -pg-card-border:  #e2e5dc;   /* groomer cards, schedule rows */
+
+    /* Accent colours */
+    -pg-blue:         #526aff;
+    -pg-purple:       #b47cff;
+    -pg-pink:         #ff87ff;
+    -pg-coral:        #ff879b;
+
+    /* Status colours */
+    -pg-status:       #eb9e9e;   /* Completed / Pending pill (shown at 60% opacity) */
+    -pg-danger:       #d9534f;   /* not in the Figma, added for .btn-danger */
+    -pg-peach:        #f3bb8b;
+
+    -fx-font-family: "Inter", "Segoe UI", "System";
+    -fx-font-size: 14px;
+    -fx-text-fill: -pg-navy;
+}
+
+/* --------------------------------------------------------------------------
+   2. App shell
+   -------------------------------------------------------------------------- */
+
+.app-root {
+    -fx-background-color: white;
+}
+.app-root.owner-theme {
+    -fx-background-color: linear-gradient(to bottom right, #e9e4fc 0%, #c9d0fb 45%, #fbd3ec 100%);
+}
+.app-root.groomer-theme {
+    -fx-background-color: linear-gradient(to bottom right, #fdf1c0 0%, #fae3b9 50%, #f6bdb0 100%);
+}
+
+/* sidebar */
+.owner-sidebar,
+.customer-sidebar {   /* customer-sidebar is the same as owner-sidebar */
+    -fx-background-color: linear-gradient(to bottom,
+    #e9e4fc 0%, #bcc4fb 45%, #c4bcf8 70%, #fbcbe9 100%);
+    -fx-padding: 27 18 20 18;
+    -fx-spacing: 24;
+}
+.groomer-sidebar {
+    -fx-background-color: linear-gradient(to bottom,
+    #fdf1c0 0%, #fae3b9 45%, #f8c9ae 75%, #f5b5ab 100%);
+    -fx-padding: 27 18 20 18;
+    -fx-spacing: 24;
+}
+
+.brand-title {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+}
+
+.sidebar-section-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-muted;
+    -fx-padding: 0 0 0 0;
+}
+
+/* Sidebar navigation buttons */
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -pg-navy;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 8 6 8;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 7;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.nav-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.35);
+}
+.nav-button-active,
+.nav-button-active:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Profile */
+.avatar {
+    -fx-fill: -pg-navy;
+}
+.profile-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+}
+.profile-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: -pg-muted;
+}
+
+/* --------------------------------------------------------------------------
+   3. Layout and cards
+   -------------------------------------------------------------------------- */
+
+/* Right-hand area */
+.content-area {
+    -fx-background-color: transparent;
+    -fx-padding: 20 18 20 0;
+}
+
+/* Big white panel that holds each screen */
+.main-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 31;
+    -fx-padding: 24 33 24 33;
+    -fx-effect: dropshadow(gaussian, rgba(52, 118, 204, 0.25), 12.8, 0, 7, 11);
+}
+.groomer-theme .main-panel {
+    -fx-effect: dropshadow(gaussian, rgba(52, 118, 204, 0.25), 25.6, 0, 7, 11);
+}
+
+/* Base card */
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 11;
+    -fx-spacing: 8;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.25), 4, 0, 0, 2);
+}
+
+.card-peach {
+    -fx-background-color: white,
+    linear-gradient(to bottom, rgba(255, 222, 222, 0.5), rgba(255, 255, 255, 0.5));
+}
+.card-blue {
+    -fx-background-color: white,
+    linear-gradient(to bottom, rgba(189, 200, 254, 0.25), rgba(255, 255, 255, 0.5));
+}
+.card-lavender {
+    -fx-background-color: white,
+    linear-gradient(to bottom, rgba(228, 205, 255, 0.25), rgba(255, 255, 255, 0.5));
+}
+
+/* Card title row */
+.card-header {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+    -fx-alignment: center-left;
+    -fx-spacing: 8;
+}
+
+/* Big number on the stat cards */
+.stat-number {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-text;
+}
+
+/* Card footer link */
+.link-text {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-link;
+    -fx-cursor: hand;
+}
+
+/* Dividers */
+.section-divider .line {
+    -fx-border-color: -pg-card-border;
+    -fx-border-width: 1 0 0 0;
+}
+.vertical-divider .line {
+    -fx-border-color: -pg-status;
+    -fx-border-width: 0 0 0 1;
+}
+
+/* Schedule row (one appointment) */
+.schedule-row {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 6;
+    -fx-border-width: 1.5;
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 16;
+    -fx-alignment: center-left;
+}
+.schedule-row-done {
+    -fx-background-color: linear-gradient(to right, white 20%, #e4cdcd);
+}
+.schedule-row-pending {
+    -fx-background-color: linear-gradient(to right, #ebd8d8, white);
+}
+
+/* Status pill ("Completed", "Pending") */
+.status-pill {
+    -fx-background-color: rgba(235, 158, 158, 0.6);
+    -fx-background-radius: 15;
+    -fx-padding: 10 16 10 16;
+    -fx-alignment: center;
+    -fx-spacing: 10;
+}
+.status-pill-text {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.reminders-box {
+    -fx-background-color: linear-gradient(to right, white, rgba(243, 187, 139, 0.5));
+    -fx-background-radius: 6;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 6;
+    -fx-padding: 8 15 15 15;
+    -fx-spacing: 10;
+}
+.reminder-item {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-padding: 13 8 13 8;
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 16px;
+    -fx-text-fill: black;
+}
+
+.action-card {
+    -fx-background-color: white, linear-gradient(to bottom right, white 40%, rgba(212, 218, 255, 0.5));
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 10;
+    -fx-spacing: 4;
+    -fx-cursor: hand;
+}
+.action-card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.action-card-blue   .action-card-title { -fx-text-fill: -pg-blue; }
+.action-card-purple .action-card-title { -fx-text-fill: -pg-purple; }
+.action-card-pink   .action-card-title { -fx-text-fill: -pg-pink; }
+.action-card-coral  .action-card-title { -fx-text-fill: -pg-coral; }
+
+/* Chat prompt suggestion chips */
+.chat-chip {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 9 11 9 11;
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-placeholder;
+    -fx-cursor: hand;
+}
+
+/* --------------------------------------------------------------------------
+   4. Typography
+   -------------------------------------------------------------------------- */
+.page-title {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+}
+.page-subtitle {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+}
+.section-title {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -pg-navy;
+}
+.body-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: -pg-text;
+}
+.muted-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-muted;
+}
+
+/* --------------------------------------------------------------------------
+   5. Controls
+   -------------------------------------------------------------------------- */
+
+.btn-primary {
+    -fx-background-color: -pg-navy;
+    -fx-background-radius: 16;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 11 9 11;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.btn-primary:hover   { -fx-background-color: #263a57; }
+.btn-primary:pressed { -fx-background-color: #1d2d45; }
+.btn-primary:disabled { -fx-opacity: 0.5; }
+
+/* White pill with a grey border */
+.btn-secondary {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-text-fill: -pg-navy;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 11 9 11;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.btn-secondary:hover   { -fx-background-color: #f5f6fa; }
+.btn-secondary:pressed { -fx-background-color: #eceef5; }
+.btn-secondary:disabled { -fx-opacity: 0.5; }
+
+.btn-danger {
+    -fx-background-color: -pg-danger;
+    -fx-background-radius: 16;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 11 9 11;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.btn-danger:hover   { -fx-background-color: #c14541; }
+.btn-danger:pressed { -fx-background-color: #a83a37; }
+.btn-danger:disabled { -fx-opacity: 0.5; }
+
+.text-input {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 9 11 9 11;
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-navy;
+    -fx-prompt-text-fill: -pg-placeholder;
+    -fx-highlight-fill: #c9d0fb;
+    -fx-highlight-text-fill: -pg-navy;
+}
+.text-input:focused {
+    -fx-border-color: -pg-blue;
+    -fx-background-insets: 0;
+}
+.combo-box.text-input {
+    -fx-padding: 0;
+}
+.combo-box.text-input .list-cell {
+    -fx-padding: 9 11 9 11;
+    -fx-text-fill: -pg-navy;
+}
+.combo-box.text-input .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 0;
+}
+.combo-box.text-input .arrow {
+    -fx-background-color: -pg-placeholder;
+}
+.combo-box .text-input {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 9 11 9 11;
+}
+
+/* --------------------------------------------------------------------------
+   6. Login/Register
+   -------------------------------------------------------------------------- */
+.brand-heading  {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.brand-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: white;
+}
+
+.auth-card      {
+    -fx-padding: 24 33 12 33;
+}
+
+.auth-subtitle  {
+    -fx-font-size: 14px;
+    -fx-text-fill: -pg-navy;
+}
+
+.auth-label     {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-navy;
+}
+
+.auth-error     {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-danger;
+}
+
+.auth-link      {
+    -fx-font-size: 13px;
+    -fx-text-fill: #267dff;
+    -fx-underline: false;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+.auth-muted-link{
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-placeholder;
+    -fx-underline: false;
+    -fx-border-color: transparent;
+}
+
+.auth-card .text-input {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: -pg-placeholder;
+}
+
+.auth-card .text-input:focused {
+    -fx-border-color: -pg-navy;
+}
+
+.auth-card .btn-primary {
+    -fx-background-radius: 10;
+}
+
+.input-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D0D5DD;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.input-box:focus-within {
+    -fx-border-color: #4A6CF7;
+    -fx-border-width: 1.5;
+}
+
+.transparent-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   7. Agent Paw Chat
+   -------------------------------------------------------------------------- */
+
+.chat-bubble-user {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 9 11 9 11;
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-navy;
+}
+.chat-bubble-ai {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-navy;
+}
+.action-card-text { -fx-font-size: 13px; -fx-text-fill: -pg-navy; }
+
+.button.action-card {
+    -fx-background-insets: 0;
+    -fx-alignment: top-left;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.action-card-blue { -fx-background-color: white, linear-gradient(to bottom right, white 40%, rgba(82, 106, 255, 0.2)); }
+.action-card-purple { -fx-background-color: white, linear-gradient(to bottom right, white 40%, rgba(218, 189, 255, 0.45)); }
+.action-card-pink   { -fx-background-color: white, linear-gradient(to bottom right, white 40%, rgba(255, 172, 255, 0.4)); }
+.action-card-coral  { -fx-background-color: white, linear-gradient(to bottom right, white 40%, rgba(255, 195, 205, 0.5)); }
+
+.action-card-blue:hover { -fx-background-color: white, linear-gradient(to bottom right, white 20%, rgba(82, 106, 255, 0.2)); }
+.action-card-purple:hover { -fx-background-color: white, linear-gradient(to bottom right, white 20%, rgba(218, 189, 255, 0.45)); }
+.action-card-pink:hover   { -fx-background-color: white, linear-gradient(to bottom right, white 20%, rgba(255, 172, 255, 0.4)); }
+.action-card-coral:hover  { -fx-background-color: white, linear-gradient(to bottom right, white 20%, rgba(255, 195, 205, 0.5)); }
+
+.button.chat-chip {
+    -fx-background-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.button.chat-chip:hover { -fx-background-color: #f5f6fa; }
+
+/* Input box */
+.chat-input-box {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 9 11 9 11;
+}
+.chat-input-box .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+}
+.send-button {
+    -fx-background-color: -pg-navy;
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 9 2 9;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.send-button:hover    { -fx-background-color: #263a57; }
+.send-button:disabled { -fx-opacity: 0.4; }
+
+/* ScrollPanes with no grey frame (messages and chip row) */
+.chat-scroll,
+.chat-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ---- Agent Paw inspector panel ---- */
+.inspector-panel {
+    -fx-border-color: -pg-card-border;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 0 0 0 16;
+}
+.inspector-mono {
+    -fx-font-family: "Consolas", "Menlo", "monospace";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pg-text;
+}
+.inspector-mono.list-view,
+.inspector-mono.text-area {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -pg-card-border;
+    -fx-padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   8. Main Dashboard
+   -------------------------------------------------------------------------- */
+
+.icon-button, .link-button, .map-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.link-button { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -pg-link; }
+.map-link    { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #5895ef; -fx-underline: true; }
+
+.stat-caption { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -pg-text; }
+.closed-text  { -fx-font-size: 16px; -fx-text-fill: #de3c3c; }
+
+.card-hours  { -fx-background-color: white, linear-gradient(to bottom, rgba(217,217,217,0.5), rgba(228,232,255,0.5) 50%, rgba(255,255,255,0.5)); }
+.card-policy { -fx-background-color: white, linear-gradient(to bottom, rgba(228,205,255,0.5), rgba(255,255,255,0.5)); }
+
+/* One grooming service card */
+.service-card {
+    -fx-background-color: linear-gradient(to bottom, white 46%, #f4e4ff 100%);
+    -fx-background-radius: 12;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14 10 14;
+}
+.service-code         { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.service-name         { -fx-font-size: 22px; -fx-text-fill: -pg-navy; }
+.service-detail-label { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
+.service-detail-value { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+
+/* Policy and FAQ rows (TitledPane) */
+.faq-item { -fx-padding: 0; }
+.faq-item > .title {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(216, 202, 202, 0.8);
+    -fx-border-radius: 8;
+    -fx-padding: 5 10 5 10;
+}
+.faq-item > .title > .text { -fx-font-size: 13px; -fx-text-fill: -pg-text; }
+.faq-item > .content {
+    -fx-background-color: white;
+    -fx-border-color: rgba(216, 202, 202, 0.8);
+    -fx-border-width: 0 1 1 1;
+    -fx-padding: 8 10 8 10;
+}
+.faq-answer { -fx-font-size: 13px; -fx-text-fill: -pg-text; }

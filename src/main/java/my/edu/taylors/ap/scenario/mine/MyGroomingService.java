@@ -38,6 +38,14 @@ public class MyGroomingService {
         return services;
     }
 
+    public List<Breed> breeds() {
+        return breeds;
+    }
+
+    public List<Groomer> groomers() {
+        return groomers;
+    }
+
     /*
     matches the breed name to size, for example:
     breed: "Shih Tzu" returns: "S"
