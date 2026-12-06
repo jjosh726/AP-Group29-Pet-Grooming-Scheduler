@@ -33,4 +33,10 @@ public class MyGroomingExceptions {
             super("APPOINTMENT", "No appointment ID with '" + appointmentId + "' is registered to you. Please create a new appointment.");
         }
     }
+
+    public static class InvalidPetDetailsException extends RuleViolationException {
+        public InvalidPetDetailsException(String detail) {
+            super("PET", detail);
+        }
+    }
 }

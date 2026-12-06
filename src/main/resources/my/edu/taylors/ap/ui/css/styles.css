@@ -621,3 +621,65 @@
     -fx-padding: 8 10 8 10;
 }
 .faq-answer { -fx-font-size: 13px; -fx-text-fill: -pg-text; }
+
+/* --------------------------------------------------------------------------
+   9. My Pets
+   -------------------------------------------------------------------------- */
+
+/* ---- My Pets ---- */
+.pill-button {                              /* "+ Register a pet" */
+    -fx-background-color: #e6e3fb;
+    -fx-background-radius: 40;
+    -fx-border-color: #bdc8ff;
+    -fx-border-width: 4;
+    -fx-border-radius: 40;
+    -fx-text-fill: -pg-navy;
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 26 6 26;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 4, 0, 0, 4);
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.pill-button:hover { -fx-background-color: #dcd8f8; }
+
+.pet-card {
+    -fx-background-color: white, linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 50%, rgba(221, 183, 255, 0.2));
+    -fx-background-radius: 12;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 12;
+    -fx-padding: 24;
+    -fx-spacing: 22;
+}
+.pet-name         { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #203f36; }
+.pet-breed        { -fx-font-size: 13px; -fx-text-fill: #657068; }
+.pet-detail-label { -fx-font-size: 14px; -fx-text-fill: #657068; }
+.pet-detail-value { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #203f36; }
+
+.add-pet-card {
+    -fx-background-color: -pg-card-border;
+    -fx-background-radius: 12;
+    -fx-border-color: #c6c6c8;
+    -fx-border-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-size: 80px;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.add-pet-card:hover { -fx-background-color: #d6dacf; }
+
+/* Register drawer */
+.drawer-backdrop {
+    -fx-background-color: rgba(50, 73, 107, 0.18);
+    -fx-background-radius: 31;
+}
+.drawer-card {
+    -fx-background-color: white;
+    -fx-background-radius: 31;
+    -fx-border-color: -pg-placeholder;
+    -fx-border-radius: 31;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 17.2, 0, -7, 7);
+}

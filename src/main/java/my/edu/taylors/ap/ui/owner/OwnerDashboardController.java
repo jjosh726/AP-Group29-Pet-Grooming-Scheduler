@@ -46,7 +46,7 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
             appointmentCountLabel.setText(Integer.toString(myAppointmentCount));
         } catch (DataAccessException e) {
             Alert a = new Alert(Alert.AlertType.ERROR, e.getClass().getSimpleName() + ": " + e.getMessage());
-            a.setHeaderText("The agent could not start");
+            a.setHeaderText("Data could not be accessed.");
             a.showAndWait();
             Platform.exit();
             return;
@@ -103,8 +103,8 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
                             createDetailRow("Base Price", Money.rm(service.basePriceSen()))
                     )
             );
-            serviceCard.prefWidth(230);
-            serviceCard.prefHeight(155);
+            serviceCard.setPrefWidth(230);
+            serviceCard.setPrefHeight(155);
             HBox.setHgrow(serviceCard, Priority.ALWAYS);
             serviceCard.getStyleClass().add("service-card");
 

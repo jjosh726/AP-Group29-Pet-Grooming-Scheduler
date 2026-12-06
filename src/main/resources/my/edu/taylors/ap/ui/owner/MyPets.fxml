@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.image.Image?>
+<StackPane fx:id="myPetsRoot"
+           stylesheets="@../css/styles.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="my.edu.taylors.ap.ui.owner.MyPetsController">
+
+    <!-- ===== LAYER 1: BASE PAGE ===== -->
+    <ScrollPane fx:id="petsScroll" styleClass="chat-scroll"
+                fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER">
+
+        <VBox fx:id="petsWrapper">
+            <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+            <VBox fx:id="petsPanel" styleClass="main-panel" spacing="30" VBox.vgrow="ALWAYS">
+
+                <!-- Header -->
+                <HBox alignment="CENTER_LEFT">
+                    <padding><Insets top="40" left="19" right="19"/></padding>
+                    <VBox spacing="2" HBox.hgrow="ALWAYS">
+                        <Label text="My Pets" styleClass="page-title"/>
+                        <Label text="All your pets, ready for next grooming session" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Button fx:id="registerPetButton" text="+ Register a pet" styleClass="pill-button"
+                            onAction="#handleOpenRegisterDrawer"/>
+                </HBox>
+
+                <!-- Pet cards (3 per row). The controller inserts one card per pet before the + tile. -->
+                <FlowPane fx:id="petsGrid" hgap="20" vgap="20">
+                    <padding><Insets left="19" right="19"/></padding>
+
+                    <!-- Template for one pet card:
+                    <VBox styleClass="pet-card" prefWidth="292" prefHeight="199">
+                        <VBox spacing="6">
+                            <Label text="Mochi" styleClass="pet-name"/>
+                            <Label text="Shih Tzu (S)" styleClass="pet-breed"/>
+                        </VBox>
+                        <VBox spacing="10">
+                            <HBox>
+                                <Label text="Pet ID" styleClass="pet-detail-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="PET-001" styleClass="pet-detail-value"/>
+                            </HBox>
+                            <HBox>
+                                <Label text="Owner ID" styleClass="pet-detail-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="OWN-01" styleClass="pet-detail-value"/>
+                            </HBox>
+                            <HBox>
+                                <Label text="Visits" styleClass="pet-detail-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="3" styleClass="pet-detail-value"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                    -->
+
+                    <Button fx:id="addPetCardButton" text="+" styleClass="add-pet-card"
+                            prefWidth="292" prefHeight="199" onAction="#handleOpenRegisterDrawer"/>
+                </FlowPane>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+
+    <!-- ===== LAYER 2: REGISTER PET DRAWER ===== -->
+    <StackPane fx:id="registerDrawerOverlay" visible="false" managed="false">
+
+        <!-- dimmed backdrop -->
+        <Region styleClass="drawer-backdrop"/>
+
+        <VBox fx:id="registerDrawerCard" styleClass="auth-card, drawer-card" alignment="CENTER"
+              prefWidth="567" minWidth="480" maxWidth="567" maxHeight="Infinity"
+              StackPane.alignment="CENTER_RIGHT">
+            <StackPane.margin><Insets top="20" right="20" bottom="20" left="20"/></StackPane.margin>
+
+            <!-- close button, top right -->
+            <HBox alignment="CENTER_RIGHT">
+                <Button fx:id="closeDrawerButton" text="&#10005;" styleClass="icon-button"
+                        onAction="#handleCloseRegisterDrawer"/>
+            </HBox>
+
+            <VBox alignment="CENTER" spacing="22" VBox.vgrow="ALWAYS">
+                <padding><Insets left="56" right="56"/></padding>
+
+                <ImageView fx:id="drawerLogo" fitWidth="90" fitHeight="90" preserveRatio="true"/>
+
+                <VBox alignment="CENTER" spacing="2">
+                    <Label text="Register your pet" styleClass="page-title" maxWidth="Infinity" alignment="CENTER"/>
+                    <Label text="Tell us about your pet so we can give them the best care!" styleClass="auth-subtitle"
+                           wrapText="true" maxWidth="Infinity" alignment="CENTER"/>
+                </VBox>
+
+                <VBox spacing="11">
+                    <Label text="Pet’s Name" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="43" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/name_logo.png" />
+                                </image>
+                            </ImageView>
+                            <TextField fx:id="petNameField" promptText="Enter Pet’s Name"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="11">
+                    <Label text="Pet’s Breed" styleClass="auth-label"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="43" styleClass="input-box">
+                        <padding>
+                            <Insets left="12.0" right="12.0" />
+                        </padding>
+                        <children>
+                            <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/auth/name_logo.png" />
+                                </image>
+                            </ImageView>
+                            <TextField fx:id="petBreedField" promptText="Enter Pet’s Breed"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                        </children>
+                    </HBox>
+                </VBox>
+
+
+                <Label fx:id="errorLabel" styleClass="auth-error" visible="false" managed="false"
+                       wrapText="true" maxWidth="Infinity"/>
+
+                <VBox>
+                    <padding><Insets top="8" bottom="8"/></padding>
+                    <Button fx:id="registerNowButton" text="Register Now" styleClass="btn-primary"
+                            maxWidth="Infinity" prefHeight="49" onAction="#handleRegisterPet"/>
+                </VBox>
+            </VBox>
+        </VBox>
+    </StackPane>
+</StackPane>
