@@ -1,4 +1,4 @@
-package my.edu.taylors.ap.ui;
+package my.edu.taylors.ap.ui.util;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -9,7 +9,7 @@ import javafx.util.Duration;
 
 import java.util.List;
 
-public class animations {
+public class Animations {
     /**
      * Fades each node from 0 -> 1 opacity while floating upward by offsetY pixels,
      * staggered sequentially by staggerMs.

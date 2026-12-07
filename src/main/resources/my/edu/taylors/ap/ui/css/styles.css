@@ -683,3 +683,78 @@
     -fx-border-radius: 31;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 17.2, 0, -7, 7);
 }
+
+/* --------------------------------------------------------------------------
+   10. Prices and Services
+   -------------------------------------------------------------------------- */
+
+.table-title { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.table-note  { -fx-font-size: 10px; -fx-text-fill: -pg-placeholder; }
+
+.table-header-cell { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; -fx-padding: 3 0 3 0; }
+.table-cell        { -fx-font-size: 10px; -fx-text-fill: -pg-navy; -fx-padding: 4 0 4 0; }
+.table-row {
+    -fx-border-color: -pg-placeholder;
+    -fx-border-width: 0 0 0.5 0;
+}
+.table-row-last { -fx-border-width: 0; }
+.table-line { -fx-padding: 0; }
+.table-line .line {
+    -fx-border-color: -pg-muted;
+    -fx-border-width: 0.5 0 0 0;
+    -fx-background-color: transparent;
+}
+
+.info-question { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.info-answer   { -fx-font-size: 10px; -fx-text-fill: -pg-muted; }
+
+/* --------------------------------------------------------------------------
+   11. House Rules and Policies
+   -------------------------------------------------------------------------- */
+.hero-banner {
+    -fx-background-color: linear-gradient(to bottom, #eecdfd 20%, white 69%);
+    -fx-background-radius: 30;
+    -fx-border-color: black;
+    -fx-border-radius: 30;
+    -fx-border-width: 1;
+    -fx-padding: 20 50 20 50;
+}
+.hero-eyebrow, .hero-title, .hero-caption {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-text-fill: -pg-navy;
+}
+.hero-eyebrow { -fx-font-size: 20px; }
+.hero-title   { -fx-font-size: 32px; }
+.hero-caption { -fx-font-size: 20px; }
+
+.policy-card {
+    -fx-background-color: linear-gradient(to bottom, white 10%, #e0c9fa 100%);
+    -fx-background-radius: 12;
+    -fx-border-color: black;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 14 40 18 40;
+    -fx-spacing: 14;
+}
+.policy-title {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: black;
+}
+.policy-body {
+    -fx-font-family: "Kodchasan", "Inter", "System";
+    -fx-font-size: 15px;
+    -fx-text-fill: black;
+    -fx-text-alignment: justify;
+}
+
+.fee-callout {
+    -fx-background-color: linear-gradient(to bottom, #cfe3ff, #a8c8f6);
+    -fx-background-radius: 6;
+    -fx-border-color: #0d1729;
+    -fx-border-radius: 6;
+    -fx-padding: 8 16 8 16;
+}
+.fee-label  { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0d1729; }
+.fee-amount { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0d1729; }

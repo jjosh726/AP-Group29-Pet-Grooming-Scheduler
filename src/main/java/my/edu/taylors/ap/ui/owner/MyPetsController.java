@@ -1,7 +1,6 @@
 package my.edu.taylors.ap.ui.owner;
 
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -15,7 +14,7 @@ import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.*;
 import my.edu.taylors.ap.scenario.mine.Pet;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
-import my.edu.taylors.ap.ui.animations;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -191,6 +190,6 @@ public class MyPetsController implements Navigable {
     }
 
     private void animatePetCards(List<Node> sections) {
-        animations.playStaggeredEntrance(sections, 390, 90, 18);
+        Animations.playStaggeredEntrance(sections, 390, 90, 18);
     }
 }

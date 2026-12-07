@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 import my.edu.taylors.ap.scenario.mine.MyAccountService;
 import my.edu.taylors.ap.scenario.mine.Owner;
 import my.edu.taylors.ap.ui.Navigator;
-import my.edu.taylors.ap.ui.animations;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.util.ArrayList;
 
@@ -88,7 +88,7 @@ public class RegisterController {
             }
         }
 
-        animations.playStaggeredEntrance(sections, 380, 90, 18);
+        Animations.playStaggeredEntrance(sections, 380, 90, 18);
     }
 
 }

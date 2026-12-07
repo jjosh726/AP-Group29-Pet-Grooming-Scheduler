@@ -20,7 +20,7 @@ import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.ui.ConversationModel;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
-import my.edu.taylors.ap.ui.animations;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.io.IOException;
 import java.net.ConnectException;
@@ -380,7 +380,7 @@ public class AgentPawChatController implements Navigable {
             }
         }
 
-        animations.playStaggeredEntrance(sections, 380, 90, 18);
+        Animations.playStaggeredEntrance(sections, 380, 90, 18);
     }
 
     // ---------------------------------------------------------

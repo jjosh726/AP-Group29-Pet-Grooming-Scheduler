@@ -7,13 +7,12 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import my.edu.taylors.ap.data.DataAccessException;
-import my.edu.taylors.ap.scenario.common.Money;
 import my.edu.taylors.ap.scenario.mine.GroomService;
 import my.edu.taylors.ap.ui.*;
+import my.edu.taylors.ap.ui.util.ServiceCardGenerator;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +34,7 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
 
         // LOAD SERVICES
         List<GroomService> services = navigator.getSession().getServices();
-        loadServices(services);
+        ServiceCardGenerator.loadServices(servicesContainer, services);
 
         // LOAD PET COUNT
         try {
@@ -61,7 +60,7 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
         sections.add(hoursCard);
         sections.add(policyCard);
 
-        animations.playStaggeredEntrance(sections, 380, 90, 18);
+        Animations.playStaggeredEntrance(sections, 380, 90, 18);
     }
 
     public void setMainLayout(MainLayoutController mainLayout) {
@@ -76,53 +75,6 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
     @FXML
     public void handleViewAppointments(ActionEvent event) {
         mainLayout.navigateTo("owner/Appointments.fxml");
-    }
-
-    public void loadServices(List<GroomService> services) {
-        servicesContainer.getChildren().clear();
-
-        for (GroomService service : services) {
-            // service code
-            Label serviceCodeLabel = new Label(service.code());
-            serviceCodeLabel.getStyleClass().add("service-code");
-
-            // service name
-            Label serviceNameLabel = new Label(service.name());
-            serviceNameLabel.getStyleClass().add("service-name");
-
-            // reusable grow regions
-            Region vGrowRegion = new Region();
-            VBox.setVgrow(vGrowRegion, Priority.ALWAYS);
-
-            // service card
-            VBox serviceCard = new VBox(
-                    new VBox(serviceCodeLabel, serviceNameLabel),
-                    vGrowRegion,
-                    new VBox(4,
-                            createDetailRow("Base Minutes", Integer.toString(service.baseMinutes())),
-                            createDetailRow("Base Price", Money.rm(service.basePriceSen()))
-                    )
-            );
-            serviceCard.setPrefWidth(230);
-            serviceCard.setPrefHeight(155);
-            HBox.setHgrow(serviceCard, Priority.ALWAYS);
-            serviceCard.getStyleClass().add("service-card");
-
-            servicesContainer.getChildren().add(serviceCard);
-        }
-    }
-
-    private HBox createDetailRow(String title, String value) {
-        Label titleLabel = new Label(title);
-        titleLabel.getStyleClass().add("service-detail-label");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label valueLabel = new Label(value);
-        valueLabel.getStyleClass().add("service-detail-value");
-
-        return new HBox(titleLabel, spacer, valueLabel);
     }
 
 }

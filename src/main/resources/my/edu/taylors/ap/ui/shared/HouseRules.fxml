@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.image.Image?>
+<ScrollPane fx:id="houseRulesScroll" styleClass="chat-scroll"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.shared.HouseRulesController">
+
+    <VBox fx:id="houseRulesWrapper">
+        <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+        <VBox fx:id="houseRulesPanel" styleClass="main-panel" VBox.vgrow="ALWAYS">
+            <VBox fx:id="houseRulesContent" spacing="22" VBox.vgrow="ALWAYS">
+                <padding><Insets top="30" right="27" bottom="10" left="27"/></padding>
+
+                <!-- ===== HERO BANNER ===== -->
+                <HBox fx:id="heroBanner" styleClass="hero-banner" alignment="CENTER" spacing="20" prefHeight="262" minHeight="230">
+                    <VBox alignment="CENTER" spacing="6" HBox.hgrow="ALWAYS">
+                        <Label text="Our Commitment to your pet" styleClass="hero-eyebrow"/>
+                        <Label text="Care and Health Policy" styleClass="hero-title"/>
+                        <Label text="Your pet’s comfort, health and safety come first." styleClass="hero-caption"
+                               wrapText="true" textAlignment="CENTER"/>
+                    </VBox>
+                    <ImageView fx:id="heroLogo" fitWidth="120" fitHeight="110" preserveRatio="true">
+                        <image>
+                            <Image url="@../assets/logo/main_logo.png" />
+                        </image>
+                    </ImageView>
+                </HBox>
+
+                <!-- ===== CARE POLICIES ===== -->
+                <Label text="Our care policies" styleClass="section-title">
+                    <padding><Insets left="12"/></padding>
+                </Label>
+
+                <GridPane fx:id="policyGrid" hgap="20" vgap="20" VBox.vgrow="ALWAYS">
+                    <padding><Insets left="12" right="12"/></padding>
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="ALWAYS"/>
+                        <RowConstraints vgrow="ALWAYS"/>
+                    </rowConstraints>
+
+                    <!-- 1. top-left -->
+                    <VBox fx:id="vetPolicyCard" styleClass="policy-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <Label text="We are groomers, not vets" styleClass="policy-title" maxWidth="Infinity" alignment="CENTER"/>
+                        <Label text="Our groomers are trained in grooming and handling, not veterinary medicine. We report any health concerns we notice but cannot diagnose or recommend medicines."
+                               styleClass="policy-body" wrapText="true"/>
+                    </VBox>
+
+                    <!-- 2. top-right -->
+                    <VBox fx:id="cannotGroomCard" styleClass="policy-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <Label text="Pets we cannot groom" styleClass="policy-title" maxWidth="Infinity" alignment="CENTER"/>
+                        <VBox spacing="4">
+                            <Label text="For health and safety, we cannot groom:" styleClass="policy-body" wrapText="true"/>
+                            <Label text="&#8226;  Pets that are unwell" styleClass="policy-body" wrapText="true"/>
+                            <Label text="&#8226;  Pets that had surgery in the last 14 days" styleClass="policy-body" wrapText="true"/>
+                            <Label text="&#8226;  Female dogs in heat" styleClass="policy-body" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- 3. bottom-left -->
+                    <VBox fx:id="behaviourCard" styleClass="policy-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Behaviour &amp; comfort" styleClass="policy-title" maxWidth="Infinity" alignment="CENTER"/>
+                        <VBox spacing="14">
+                            <Label text="If your pet becomes too stressed, we will stop the grooming session and charge only for the work completed."
+                                   styleClass="policy-body" wrapText="true"/>
+                            <Label text="Muzzles are used only when necessary for safety." styleClass="policy-body" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+
+                    <!-- 4. bottom-right -->
+                    <VBox fx:id="fleasTicksCard" styleClass="policy-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Fleas &amp; ticks" styleClass="policy-title" maxWidth="Infinity" alignment="CENTER"/>
+                        <Label text="Affected pets are bathed with a gentle shampoo and the grooming table is disinfected."
+                               styleClass="policy-body" wrapText="true"/>
+                        <VBox fx:id="cleaningFeeBox" styleClass="fee-callout" spacing="2">
+                            <Label text="Additional Cleaning fee" styleClass="fee-label"/>
+                            <Label fx:id="cleaningFeeLabel" text="RM20.00" styleClass="fee-amount"/>
+                        </VBox>
+                    </VBox>
+                </GridPane>
+            </VBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

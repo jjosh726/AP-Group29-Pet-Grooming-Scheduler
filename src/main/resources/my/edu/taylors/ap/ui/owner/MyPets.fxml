@@ -95,7 +95,11 @@
             <VBox alignment="CENTER" spacing="22" VBox.vgrow="ALWAYS">
                 <padding><Insets left="56" right="56"/></padding>
 
-                <ImageView fx:id="drawerLogo" fitWidth="90" fitHeight="90" preserveRatio="true"/>
+                <ImageView fx:id="drawerLogo" fitWidth="90" fitHeight="90" preserveRatio="true">
+                    <image>
+                        <Image url="@../assets/logo/main_logo.png" />
+                    </image>
+                </ImageView>
 
                 <VBox alignment="CENTER" spacing="2">
                     <Label text="Register your pet" styleClass="page-title" maxWidth="Infinity" alignment="CENTER"/>

@@ -11,6 +11,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import my.edu.taylors.ap.AgentRuntime;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -86,7 +87,7 @@ public class MainLayoutController implements Navigable {
             }
         }
 
-        animations.playStaggeredEntrance(sections, 380, 90, 18);
+        Animations.playStaggeredEntrance(sections, 380, 90, 18);
     }
 
     public void initRuntime(AgentRuntime runtime) {
