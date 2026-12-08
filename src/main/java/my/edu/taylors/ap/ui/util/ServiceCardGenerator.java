@@ -25,6 +25,7 @@ public class ServiceCardGenerator {
             // service name
             Label serviceNameLabel = new Label(service.name());
             serviceNameLabel.getStyleClass().add("service-name");
+            serviceNameLabel.setWrapText(true);
 
             // reusable grow regions
             Region vGrowRegion = new Region();
@@ -40,9 +41,10 @@ public class ServiceCardGenerator {
                     )
             );
             serviceCard.setPrefWidth(230);
-            serviceCard.setPrefHeight(155);
+            serviceCard.setPrefHeight(200);
             HBox.setHgrow(serviceCard, Priority.ALWAYS);
             serviceCard.getStyleClass().add("service-card");
+            serviceCard.setUserData(service.code());
 
             servicesContainer.getChildren().add(serviceCard);
         }

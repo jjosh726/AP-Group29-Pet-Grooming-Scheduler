@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ScrollPane is the root so it can hold fx:controller. The white panel is the VBox inside it. -->
+<?import javafx.scene.layout.RowConstraints?>
+<ScrollPane fx:id="appointmentsScroll" styleClass="chat-scroll"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.owner.MyAppointmentsController">
+
+    <VBox fx:id="appointmentsWrapper">
+        <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+        <VBox fx:id="appointmentsPanel" styleClass="main-panel" VBox.vgrow="ALWAYS">
+
+            <!-- ============ STATE 1: CALENDAR VIEW ============ -->
+            <HBox fx:id="calendarViewContainer" spacing="24" VBox.vgrow="ALWAYS">
+
+                <!-- Left: title, month bar, calendar -->
+                <VBox spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
+                    <VBox spacing="4">
+                        <Label text="Scheduled Appointments" styleClass="page-title"/>
+                        <Label text="View and manage your scheduled appointments." styleClass="page-subtitle"/>
+                    </VBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="6">
+                        <Label fx:id="monthYearLabel" text="December 2026" styleClass="month-label"/>
+                        <Button fx:id="prevMonthButton" text="&lt;" styleClass="calendar-nav-button" onAction="#handlePrevMonth"/>
+                        <Button fx:id="nextMonthButton" text="&gt;" styleClass="calendar-nav-button" onAction="#handleNextMonth"/>
+                    </HBox>
+
+                    <VBox styleClass="calendar-box" VBox.vgrow="ALWAYS">
+                        <GridPane fx:id="calendarGrid" VBox.vgrow="ALWAYS">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                                <ColumnConstraints percentWidth="14.28" hgrow="ALWAYS"/>
+                            </columnConstraints>
+
+                            <rowConstraints>
+                                <RowConstraints minHeight="32" prefHeight="32" maxHeight="32" vgrow="NEVER"/>
+                            </rowConstraints>
+
+                            <!-- Day name headers (row 0). The controller adds one row of day cells per week below. -->
+                            <Label text="Mon" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label text="Tue" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <Label text="Wed" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                            <Label text="Thu" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                            <Label text="Fri" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                            <Label text="Sat" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+                            <Label text="Sun" styleClass="calendar-header" maxWidth="Infinity" alignment="CENTER" GridPane.columnIndex="6" GridPane.rowIndex="0"/>
+
+                            <!-- Template for one day cell. Add class calendar-cell-muted for days outside the month.
+                            Pill colours: event-pill-bath, event-pill-full, event-pill-nail.
+                            <VBox styleClass="calendar-cell" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                <Label text="2" styleClass="calendar-day-number"/>
+                                <VBox styleClass="event-pill, event-pill-bath">
+                                    <Label text="Bath &amp; Blow-dry" styleClass="event-pill-title"/>
+                                    <Label text="Biscuit" styleClass="event-pill-detail"/>
+                                    <Label text="1:00pm - 2:00pm" styleClass="event-pill-detail"/>
+                                </VBox>
+                            </VBox>
+                            -->
+                        </GridPane>
+                    </VBox>
+                </VBox>
+
+                <!-- Right: upcoming and previous lists -->
+                <VBox fx:id="AppointmentSidebarShortlist" spacing="14" prefWidth="310" minWidth="310" maxWidth="310">
+                    <Label text="Upcoming Appointment" styleClass="list-heading" maxWidth="Infinity" alignment="CENTER"/>
+
+                    <VBox fx:id="upcomingSidebarList" spacing="10">
+                        <!-- Template: expanded card (shows pricing and actions)
+                        <HBox styleClass="appt-card" spacing="9">
+                            <Region styleClass="appt-stripe, appt-stripe-bath" prefWidth="5" minWidth="5"/>
+                            <VBox spacing="9" HBox.hgrow="ALWAYS">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Bath &amp; Blow-dry" styleClass="appt-title" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Label text="&#9650;" styleClass="appt-chevron"/>
+                                </HBox>
+                                <Label text="Details" styleClass="appt-section-label"/>
+                                <VBox spacing="3">
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Biscuit" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Groomer Kenji" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="1:00pm - 2:00pm" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Wednesday, 2nd December 2026" styleClass="appt-detail"/></HBox>
+                                </VBox>
+                                <Label text="Pricing" styleClass="appt-section-label"/>
+                                <VBox spacing="3">
+                                    <HBox><Label text="Base Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM45.00" styleClass="appt-detail"/></HBox>
+                                    <HBox><Label text="First Visit Discount (9%)" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="(RM4.05)" styleClass="appt-detail"/></HBox>
+                                    <HBox><Label text="Size Surcharge" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM25.00" styleClass="appt-detail"/></HBox>
+                                </VBox>
+                                <Separator styleClass="table-line"/>
+                                <HBox><Label text="Total Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM65.95" styleClass="appt-detail"/></HBox>
+                                <HBox alignment="CENTER" spacing="6">
+                                    <Button text="Cancel" styleClass="appt-action-button"/>
+                                    <Button text="Reschedule" styleClass="appt-action-button"/>
+                                </HBox>
+                            </VBox>
+                        </HBox>
+                        -->
+
+                        <!-- Template: collapsed card (no pricing)
+                        <HBox styleClass="appt-card" spacing="9">
+                            <Region styleClass="appt-stripe, appt-stripe-full" prefWidth="5" minWidth="5"/>
+                            <VBox spacing="9" HBox.hgrow="ALWAYS">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Full Groom" styleClass="appt-title" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Label text="&#9660;" styleClass="appt-chevron"/>
+                                </HBox>
+                                <VBox spacing="3">
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Hana" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Kenji" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="10:00am - 2:00pm" styleClass="appt-detail"/></HBox>
+                                    <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Tuesday, 8th December 2026" styleClass="appt-detail"/></HBox>
+                                </VBox>
+                            </VBox>
+                        </HBox>
+                        -->
+                    </VBox>
+
+                    <Button fx:id="viewAllUpcomingButton" text="View All Upcoming Appointments" styleClass="blue-link"
+                            maxWidth="Infinity" alignment="CENTER" onAction="#handleShowFullList"/>
+
+                    <Label text="Previous Appointment" styleClass="list-heading" maxWidth="Infinity" alignment="CENTER"/>
+                    <VBox fx:id="previousSidebarList" spacing="10"/>
+                    <Button fx:id="viewAllPreviousButton" text="View All Previous Appointments" styleClass="blue-link"
+                            maxWidth="Infinity" alignment="CENTER" onAction="#handleShowFullList"/>
+
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <HBox alignment="CENTER">
+                        <Button fx:id="bookNewButton" text="+ Book a new Appointment" styleClass="book-button"
+                                onAction="#handleBookNewAppointment"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <!-- ============ STATE 2: FULL LIST VIEW ============ -->
+            <VBox fx:id="fullListViewContainer" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+
+                <Button fx:id="backToCalendarButton" text="&lt;  Back to Scheduled Appointments"
+                        styleClass="back-link" onAction="#handleBackToCalendar"/>
+
+                <Label text="Upcoming Appointments" styleClass="list-heading"/>
+                <FlowPane fx:id="upcomingFullGrid" hgap="10" vgap="10">
+                    <!-- Template: expanded card with actions
+                    <HBox styleClass="appt-card" spacing="9" prefWidth="244">
+                        <Region styleClass="appt-stripe, appt-stripe-bath" prefWidth="5" minWidth="5"/>
+                        <VBox spacing="9" HBox.hgrow="ALWAYS">
+                            <Label text="Bath &amp; Blow-dry" styleClass="appt-title"/>
+                            <Label text="Details" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Biscuit" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Groomer Kenji" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="1:00pm - 2:00pm" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Wednesday, 2nd December 2026" styleClass="appt-detail"/></HBox>
+                            </VBox>
+                            <Label text="Pricing" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox><Label text="Base Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM45.00" styleClass="appt-detail"/></HBox>
+                                <HBox><Label text="First Visit Discount (9%)" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="(RM4.05)" styleClass="appt-detail"/></HBox>
+                                <HBox><Label text="Size Surcharge" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM25.00" styleClass="appt-detail"/></HBox>
+                            </VBox>
+                            <Separator styleClass="table-line"/>
+                            <HBox><Label text="Total Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM65.95" styleClass="appt-detail"/></HBox>
+                            <HBox alignment="CENTER" spacing="6">
+                                <Button text="Cancel" styleClass="appt-action-button"/>
+                                <Button text="Reschedule" styleClass="appt-action-button"/>
+                            </HBox>
+                        </VBox>
+                    </HBox>
+                    -->
+                </FlowPane>
+
+                <Label text="Previous Appointments" styleClass="list-heading"/>
+                <FlowPane fx:id="previousFullGrid" hgap="10" vgap="10">
+                    <!-- Template: same card but WITHOUT the Cancel and Reschedule buttons
+                    <HBox styleClass="appt-card" spacing="9" prefWidth="244">
+                        <Region styleClass="appt-stripe, appt-stripe-full" prefWidth="5" minWidth="5"/>
+                        <VBox spacing="9" HBox.hgrow="ALWAYS">
+                            <Label text="Full Groom" styleClass="appt-title"/>
+                            <Label text="Details" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Mochi" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Groomer Mei" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="10:00am - 11:30am" styleClass="appt-detail"/></HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT"><ImageView fitWidth="14" fitHeight="14" preserveRatio="true"/><Label text="Saturday, 14th November 2026" styleClass="appt-detail"/></HBox>
+                            </VBox>
+                            <Label text="Pricing" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox><Label text="Base Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM85.00" styleClass="appt-detail"/></HBox>
+                                <HBox><Label text="Size Surcharge" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM0.00" styleClass="appt-detail"/></HBox>
+                            </VBox>
+                            <Separator styleClass="table-line"/>
+                            <HBox><Label text="Total Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM85.00" styleClass="appt-detail"/></HBox>
+                        </VBox>
+                    </HBox>
+                    -->
+                </FlowPane>
+
+                <Region VBox.vgrow="ALWAYS"/>
+                <HBox>
+                    <Button fx:id="bookNewFullButton" text="+ Book a new Appointment" styleClass="book-button"
+                            onAction="#handleBookNewAppointment"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

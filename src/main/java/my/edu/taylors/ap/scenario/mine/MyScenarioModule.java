@@ -188,4 +188,6 @@ public class MyScenarioModule implements ScenarioModule {
 
     public List<Groomer> groomers() { return myService.groomers(); }
 
+    public MyGroomingRules rules() { return myService.rules(); }
+
 }

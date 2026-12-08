@@ -78,4 +78,39 @@ public class MyAccountService {
     public String nextOwnerId(List<Owner> existingOwners) {
         return String.format("OWN-%02d", existingOwners.size() + 1);
     }
+
+    public Owner editUserAccount(Owner current, String name, String phoneNo, String email,
+                                 List<Owner> existingOwners) throws Exception {
+
+        if (name.trim().isEmpty() || phoneNo.trim().isEmpty() || email.trim().isEmpty()) {
+            throw new InvalidRegistrationException("Please fill in every field.");
+        }
+        if (!phoneNo.matches("[0-9+ -]{7,15}")) {
+            throw new InvalidRegistrationException("Phone number is not valid.");
+        }
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new InvalidRegistrationException("Email address is not valid.");
+        }
+
+        // duplicate checks must skip the owner being edited, or saving without changes would fail
+        for (Owner o : existingOwners) {
+            if (o.ownerId().equalsIgnoreCase(current.ownerId())) {
+                continue;
+            }
+            if (o.email().equalsIgnoreCase(email.trim())) {
+                throw new DuplicateEmailException(email);
+            } else if (o.phoneNo().equalsIgnoreCase(phoneNo.trim())) {
+                throw new DuplicatePhoneNoException(phoneNo);
+            }
+        }
+
+        // same id and password, new name/phone/email
+        return new Owner(
+                current.ownerId(),
+                name.trim(),
+                phoneNo.trim(),
+                email.trim(),
+                current.password()
+        );
+    }
 }

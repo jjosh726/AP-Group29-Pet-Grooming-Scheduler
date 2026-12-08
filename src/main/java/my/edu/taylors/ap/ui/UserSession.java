@@ -17,6 +17,8 @@ public class UserSession {
     private Owner currentOwner;
     private final MyScenarioModule myModule;
 
+    private Appointment pendingReschedule;
+
     public UserSession(ConversationModel model, AgentRuntime runtime, MyScenarioModule myModule) {
         this.model = model;
         this.runtime = runtime;
@@ -86,9 +88,18 @@ public class UserSession {
         return myPets;
     }
 
+    public void setPendingReschedule(Appointment a) { this.pendingReschedule = a; }
+
+    public Appointment takePendingReschedule() {
+        Appointment a = pendingReschedule;
+        pendingReschedule = null;
+        return a;
+    }
+
     public List<GroomService> getServices() { return myModule.services(); }
     public List<Groomer> getGroomers() { return myModule.groomers(); }
     public List<Breed> getBreeds() { return myModule.breeds(); }
+    public MyGroomingRules getRules() { return myModule.rules(); }
 
 
 }

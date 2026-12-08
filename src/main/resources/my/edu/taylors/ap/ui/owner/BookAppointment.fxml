@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.owner.BookAppointmentController"
+            stylesheets="@../css/styles.css"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER"
+            styleClass="chat-scroll">
+
+    <VBox>
+        <VBox styleClass="main-panel" alignment="CENTER" VBox.vgrow="ALWAYS">
+
+            <!-- ==================================================== -->
+            <!-- STATE 1: BOOKING FORM                                -->
+            <!-- ==================================================== -->
+            <VBox fx:id="bookingFormContainer" spacing="16" maxWidth="608" alignment="TOP_LEFT">
+
+                <!-- Header -->
+                <VBox alignment="CENTER" spacing="4">
+                    <padding>
+                        <Insets top="4" bottom="4"/>
+                    </padding>
+                    <Label text="Book a New Appointment" styleClass="page-title" alignment="CENTER"/>
+                    <Label text="Book your next pet’s next big day." styleClass="auth-subtitle"/>
+                    <HBox alignment="CENTER" spacing="0">
+                        <Label text="Unsure of what you want? Try booking through our " styleClass="auth-subtitle"/>
+                        <Hyperlink text="Agent Paw AI" styleClass="auth-link" onAction="#handleGoToAgentPaw"/>
+                        <Label text="." styleClass="auth-subtitle"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Pet selection -->
+                <VBox spacing="10">
+                    <HBox spacing="0" alignment="CENTER_LEFT">
+                        <Label text="Which one of your pets is this for? " styleClass="booking-form-label"/>
+                        <Label text="*" styleClass="booking-required"/>
+                    </HBox>
+                    <FlowPane fx:id="petsSelectionContainer" hgap="12" vgap="12">
+                        <!--
+                        Sample pet card (generated at runtime by the controller).
+                        Add the "booking-pet-card-selected" style class to the selected card.
+
+                        <VBox styleClass="booking-pet-card booking-pet-card-selected"
+                              prefWidth="143" minWidth="143" maxWidth="143" prefHeight="105" spacing="10">
+                            <Label text="PET-001" styleClass="booking-pet-id"/>
+                            <VBox>
+                                <Label text="Mochi" styleClass="booking-pet-name"/>
+                                <Label text="Shih Tzu (S)" styleClass="booking-pet-breed"/>
+                            </VBox>
+                        </VBox>
+                        -->
+                    </FlowPane>
+                </VBox>
+
+                <!-- Service selection -->
+                <VBox spacing="10">
+                    <HBox spacing="0" alignment="CENTER_LEFT">
+                        <Label text="Which service would you like them to receive? " styleClass="booking-form-label"/>
+                        <Label text="*" styleClass="booking-required"/>
+                    </HBox>
+                    <HBox fx:id="servicesSelectionContainer" spacing="12" alignment="CENTER_LEFT">
+                        <!--
+                        Add the "service-card-selected" style class to the selected card.
+
+                        <VBox styleClass="service-card service-card-selected booking-service-card"
+                              prefWidth="143" minWidth="143" maxWidth="143" prefHeight="105"
+                              spacing="6">
+                            <VBox>
+                                <Label text="BATH" styleClass="booking-service-code"/>
+                                <Label text="Bath &amp; Blow-dry" styleClass="booking-service-name" wrapText="true"/>
+                            </VBox>
+                            <Region VBox.vgrow="ALWAYS"/>
+                            <VBox spacing="2">
+                                <HBox>
+                                    <Label text="Base Minutes" styleClass="booking-service-detail-label"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="45" styleClass="booking-service-detail-value"/>
+                                </HBox>
+                                <HBox>
+                                    <Label text="Base Price" styleClass="booking-service-detail-label"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="RM45.00" styleClass="booking-service-detail-value"/>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                        -->
+                    </HBox>
+                    <Label text="Note: Listed prices and durations are base rates and increase with pet size."
+                           styleClass="table-note" wrapText="true"/>
+                </VBox>
+
+                <!-- Date and time -->
+                <VBox spacing="10">
+                    <HBox spacing="0" alignment="CENTER_LEFT">
+                        <Label text="What is your preferred date and start time for this session? " styleClass="booking-form-label"/>
+                        <Label text="*" styleClass="booking-required"/>
+                    </HBox>
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <DatePicker fx:id="datePicker" promptText="Select a date" styleClass="text-input"
+                                    prefWidth="218" prefHeight="43" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <ComboBox fx:id="hourComboBox" promptText="Hour" styleClass="text-input"
+                                  prefWidth="105" prefHeight="43"/>
+                        <ComboBox fx:id="minuteComboBox" promptText="Min" styleClass="text-input"
+                                  prefWidth="105" prefHeight="43"/>
+                        <Button fx:id="checkAvailabilityButton" text="Check for Availability"
+                                styleClass="btn-primary" prefWidth="159" prefHeight="42"
+                                onAction="#handleCheckAvailability"/>
+                    </HBox>
+                    <Label fx:id="availabilityStatusLabel" styleClass="booking-form-label" wrapText="true"/>
+                </VBox>
+
+                <!-- Estimated pricing -->
+                <VBox fx:id="pricingSection" spacing="10">
+                    <Separator styleClass="section-divider"/>
+                    <Label text="Estimated pricing" styleClass="booking-form-label"/>
+
+                    <VBox spacing="8">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label fx:id="basePriceLabel" text="Base Price" styleClass="booking-price-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="basePriceValue" text="RM0.00" styleClass="booking-price-text"/>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label fx:id="discountLabel" text="First Visit Discount" styleClass="booking-price-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="discountValue" text="(RM0.00)" styleClass="booking-price-text"/>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label fx:id="surchargeLabel" text="Size Surcharge" styleClass="booking-price-text"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="surchargeValue" text="RM0.00" styleClass="booking-price-text"/>
+                        </HBox>
+                    </VBox>
+
+                    <Separator styleClass="section-divider"/>
+
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Total Price" styleClass="booking-price-total"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="totalPriceValue" text="RM0.00" styleClass="booking-price-total"/>
+                    </HBox>
+
+                    <Label fx:id="errorLabel" styleClass="auth-error" wrapText="true"
+                           visible="false" managed="false"/>
+
+                    <VBox>
+                        <padding>
+                            <Insets top="10" bottom="10"/>
+                        </padding>
+                        <Button fx:id="bookAppointmentButton" text="Book Appointment"
+                                styleClass="btn-primary" maxWidth="Infinity" prefHeight="49"
+                                onAction="#handleBookAppointment"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+
+            <!-- ==================================================== -->
+            <!-- STATE 2: BOOKING CONFIRMED                           -->
+            <!-- ==================================================== -->
+            <VBox fx:id="confirmationContainer" alignment="CENTER" spacing="18"
+                  visible="false" managed="false">
+
+                <VBox alignment="CENTER" spacing="6">
+                    <Label text="Your booking is Confirmed!" styleClass="page-title"/>
+                    <HBox alignment="CENTER" spacing="0">
+                        <Label text="See you there! Have any more questions? Try asking our " styleClass="auth-subtitle"/>
+                        <Hyperlink text="Agent Paw AI" styleClass="auth-link" onAction="#handleGoToAgentPaw"/>
+                        <Label text="." styleClass="auth-subtitle"/>
+                    </HBox>
+                </VBox>
+
+                <Label text="Confirmed booking details:" styleClass="auth-subtitle"/>
+
+                <VBox fx:id="confirmedCard" styleClass="confirmed-card" alignment="CENTER"
+                      prefWidth="272" minWidth="272" maxWidth="272">
+                    <HBox spacing="9">
+                        <Region fx:id="confirmedStripe" styleClass="appt-stripe appt-stripe-bath"
+                                minWidth="5" prefWidth="5" maxWidth="5"/>
+
+                        <VBox spacing="9" HBox.hgrow="ALWAYS">
+                            <Label fx:id="confirmedServiceLabel" text="Bath &amp; Blow-dry" styleClass="appt-title"/>
+
+                            <Label text="Details" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <Image url="@../assets/logo/my_pets_logo.png"/>
+                                    </ImageView>
+                                    <Label fx:id="confirmedPetLabel" text="Pet" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <Image url="@../assets/logo/appointment/person.png"/>
+                                    </ImageView>
+                                    <Label fx:id="confirmedGroomerLabel" text="Groomer" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <Image url="@../assets/logo/my_appointments_logo.png"/>
+                                    </ImageView>
+                                    <Label fx:id="confirmedTimeLabel" text="Time" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="4" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <Image url="@../assets/logo/appointment/calendar.png"/>
+                                    </ImageView>
+                                    <Label fx:id="confirmedDateLabel" text="Date" styleClass="appt-detail"/>
+                                </HBox>
+                            </VBox>
+
+                            <Label text="Pricing" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Base Price" styleClass="appt-detail"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="confirmedBasePriceValue" text="RM0.00" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label fx:id="confirmedDiscountLabel" text="First Visit Discount" styleClass="appt-detail"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="confirmedDiscountValue" text="(RM0.00)" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="Size Surcharge" styleClass="appt-detail"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="confirmedSurchargeValue" text="RM0.00" styleClass="appt-detail"/>
+                                </HBox>
+                            </VBox>
+
+                            <Separator styleClass="section-divider"/>
+
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Total Price" styleClass="appt-detail"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="confirmedTotalValue" text="RM0.00" styleClass="appt-detail"/>
+                            </HBox>
+
+                            <HBox spacing="6" alignment="CENTER">
+                                <Button text="Cancel" styleClass="appt-action-button"
+                                        onAction="#handleCancelConfirmed"/>
+                                <Button text="Reschedule" styleClass="appt-action-button"
+                                        onAction="#handleRescheduleConfirmed"/>
+                            </HBox>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+        </VBox>
+    </VBox>
+</ScrollPane>

@@ -599,8 +599,8 @@
     -fx-border-radius: 12;
     -fx-padding: 10 14 10 14;
 }
-.service-code         { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
-.service-name         { -fx-font-size: 22px; -fx-text-fill: -pg-navy; }
+.service-code         { -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.service-name         { -fx-font-size: 15px; -fx-text-fill: -pg-navy; }
 .service-detail-label { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
 .service-detail-value { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
 
@@ -758,3 +758,192 @@
 }
 .fee-label  { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0d1729; }
 .fee-amount { -fx-font-family: "Kodchasan", "Inter", "System"; -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0d1729; }
+
+/* --------------------------------------------------------------------------
+   12. My Appointments
+   -------------------------------------------------------------------------- */
+.month-label        { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.list-heading       { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.calendar-nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pg-navy;
+    -fx-font-size: 20px;
+    -fx-padding: 0 6 0 6;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* Calendar */
+.calendar-box {
+    -fx-background-color: #f3f3f3;
+    -fx-background-radius: 15;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 15;
+    -fx-padding: 22 18 22 18;
+}
+.calendar-header { -fx-font-size: 14px; -fx-text-fill: -pg-navy; -fx-padding: 6 8 12 8; }
+.calendar-cell {
+    -fx-background-color: white;
+    -fx-border-color: -pg-border;
+    -fx-border-width: 0.5;
+    -fx-padding: 5;
+    -fx-spacing: 3;
+}
+.calendar-day-number { -fx-font-size: 14px; -fx-text-fill: -pg-navy; }
+.calendar-cell-muted .calendar-day-number { -fx-text-fill: -pg-border; }
+
+.event-pill { -fx-background-radius: 3; -fx-border-radius: 3; -fx-border-width: 0.5; -fx-padding: 5; -fx-spacing: 2; }
+
+.event-pill-bath { -fx-background-color: #f4f6ff; -fx-border-color: #e4e8ff; }
+.event-pill-full { -fx-background-color: #fef4ff; -fx-border-color: #f4e4ff; }
+.event-pill-nail { -fx-background-color: #ecd7ff; -fx-border-color: #d8bcff; }
+.event-pill-deshed { -fx-background-color: #ecd7ff; -fx-border-color: #d8bcff; }
+/*TODO CHANGE DESHED COLOUR*/
+
+.event-pill-title  { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.event-pill-detail { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
+
+/* Appointment detail card */
+.appt-card { -fx-background-radius: 3; -fx-padding: 5; }
+.appt-stripe { -fx-background-radius: 2; }
+
+.appt-stripe-bath { -fx-background-color: #e4e8ff; }
+.appt-stripe-full { -fx-background-color: #f4e4ff; }
+.appt-stripe-nail { -fx-background-color: #e4cdff; }
+.appt-stripe-deshed { -fx-background-color: #e4cdff; }
+/*TODO CHANGE DESHED COLOUR*/
+
+.appt-title         { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.appt-chevron       { -fx-font-size: 10px; -fx-text-fill: -pg-navy; }
+.appt-section-label { -fx-font-size: 10px; -fx-text-fill: -pg-placeholder; }
+.appt-detail        { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
+.appt-action-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-text-fill: -pg-placeholder;
+    -fx-font-size: 12px;
+    -fx-padding: 4 8 4 8;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.appt-action-button:hover { -fx-background-color: #f5f6fa; }
+
+/* Links and buttons */
+.blue-link, .back-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.blue-link { -fx-font-size: 12px; -fx-text-fill: #267dff; }
+.back-link { -fx-font-size: 20px; -fx-text-fill: -pg-navy; }
+.book-button {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #c6c6c8;
+    -fx-border-radius: 12;
+    -fx-text-fill: -pg-muted;
+    -fx-font-size: 13px;
+    -fx-padding: 9 24 9 24;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.book-button:hover { -fx-background-color: #f5f6fa; }
+
+/* --------------------------------------------------------------------------
+   13. Settings
+   -------------------------------------------------------------------------- */
+
+.settings-subtitle { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #32496b; }
+.settings-card {
+    -fx-background-color: linear-gradient(to bottom, white, rgba(245,230,255,0.5));
+    -fx-background-radius: 8; -fx-border-color: #e2e5dc; -fx-border-radius: 8;
+    -fx-padding: 18 24 22 24;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 4, 0, 0, 2);
+}
+.settings-card-title { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #32496b; }
+.settings-section-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #32496b; }
+.settings-divider .line { -fx-border-color: #5689cc; -fx-border-width: 1 0 0 0; }
+.settings-edit-button {
+    -fx-background-color: rgba(190,230,250,0.6); -fx-border-color: #5689cc; -fx-border-width: 1.25;
+    -fx-border-radius: 5; -fx-background-radius: 5; -fx-text-fill: #32496b; -fx-cursor: hand;
+}
+.profile-role-title { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #32496b; }
+.profile-id-badge {
+    -fx-background-color: rgba(197,216,255,0.6); -fx-background-radius: 12;
+    -fx-padding: 3 12; -fx-text-fill: #32496b; -fx-font-size: 13px;
+}
+.profile-header-name { -fx-font-size: 14px; -fx-text-fill: #32496b; }
+.info-row-label { -fx-font-size: 16px; -fx-text-fill: #32496b; }
+.info-value-pill {
+    -fx-background-color: rgba(197,216,255,0.6); -fx-background-radius: 7;
+    -fx-padding: 3 10; -fx-font-size: 13px; -fx-text-fill: #32496b;
+}
+.settings-info-row { -fx-padding: 4 0; }
+.settings-icon-tile, .settings-action-row {
+    -fx-background-color: linear-gradient(to bottom, #d7dfea, #68a7ff);
+    -fx-background-radius: 6; -fx-border-color: #e2e5dc; -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 4, 0, 0, 4);
+}
+.settings-action-row { -fx-padding: 14 20; -fx-cursor: hand; -fx-opacity: 0.85; }
+.settings-action-row:hover { -fx-opacity: 1; }
+.settings-row-title { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #1f3e70; }
+.settings-row-subtitle { -fx-font-size: 13px; -fx-text-fill: #1f3e70; }
+.input-box > .text-field { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.drawer-close-button { -fx-background-color: transparent; -fx-text-fill: #32496b; -fx-font-size: 16px; -fx-cursor: hand; }
+.settings-save-button {
+    -fx-background-color: #5689cc; -fx-text-fill: white; -fx-font-weight: bold;
+    -fx-background-radius: 8; -fx-padding: 10 20; -fx-cursor: hand;
+}
+
+/* --------------------------------------------------------------------------
+   14. Book Appointment
+   -------------------------------------------------------------------------- */
+
+.booking-form-label { -fx-font-size: 13px; -fx-text-fill: -pg-navy; }
+.booking-required   { -fx-font-size: 13px; -fx-text-fill: #ff0509; }
+
+/* Pet selection card */
+.booking-pet-card {
+    -fx-background-color: linear-gradient(to bottom, white 46%, #ffdede 100%);
+    -fx-background-radius: 12;
+    -fx-border-color: -pg-card-border;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14 10 14;
+    -fx-cursor: hand;
+}
+.booking-pet-card:hover { -fx-border-color: -pg-pink; }
+.booking-pet-card-selected,
+.booking-pet-card-selected:hover {
+    -fx-background-color: linear-gradient(to bottom, #fcd7e8 46%, #ffdede 100%);
+    -fx-border-color: -pg-coral;
+}
+.booking-pet-id    { -fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: -pg-placeholder; }
+.booking-pet-name  { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.booking-pet-breed { -fx-font-size: 11px; -fx-text-fill: -pg-navy; }
+.booking-pet-note  { -fx-font-size: 8px;  -fx-text-fill: -pg-navy; }
+
+/* Service selection card (extends .service-card) */
+.booking-service-card { -fx-cursor: hand; }
+.booking-service-card:hover { -fx-border-color: -pg-purple; }
+.service-card-selected,
+.service-card-selected:hover {
+    -fx-background-color: linear-gradient(to bottom, #e4cdff 46%, #f4e4ff 100%);
+    -fx-border-color: -pg-purple;
+}
+.booking-price-text  { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
+.booking-price-total { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-muted; }
+
+.confirmed-card {
+    -fx-background-color: white;
+    -fx-background-radius: 3;
+    -fx-border-color: #eaeaea;
+    -fx-border-radius: 3;
+    -fx-padding: 13 14 13 14;
+}

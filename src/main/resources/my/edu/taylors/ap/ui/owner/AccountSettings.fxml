@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="my.edu.taylors.ap.ui.owner.AccountSettingsController"
+           stylesheets="@../css/styles.css">
+
+    <!-- ============ LAYER 1: BASE PAGE ============ -->
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="chat-scroll">
+        <VBox>
+            <VBox styleClass="main-panel" spacing="20" VBox.vgrow="ALWAYS">
+
+                <!-- Header -->
+                <VBox spacing="2">
+                    <Label text="Account Settings" styleClass="page-title"/>
+                    <Label text="manage your account information, security and preferences"
+                           styleClass="settings-subtitle"/>
+                </VBox>
+
+                <!-- Profile Card -->
+                <VBox styleClass="settings-card" spacing="14" maxWidth="Infinity">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Profile" styleClass="settings-card-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Edit Profile" styleClass="settings-edit-button"
+                                onAction="#handleOpenEditDrawer">
+                            <graphic>
+                                <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                                    <Image url="@../assets/logo/edit.png"/>
+                                </ImageView>
+                            </graphic>
+                        </Button>
+                    </HBox>
+
+                    <HBox spacing="22" alignment="CENTER_LEFT">
+                        <ImageView fitWidth="91" fitHeight="84" preserveRatio="true">
+                            <Image url="@../assets/logo/account_logo.png"/>
+                        </ImageView>
+                        <VBox spacing="4" alignment="CENTER_LEFT">
+                            <Label text="Pet Owner" styleClass="profile-role-title"/>
+                            <Label fx:id="ownerIdBadgeLabel" text="Owner ID: OWN-01"
+                                   styleClass="profile-id-badge"/>
+                            <Label fx:id="profileHeaderNameLabel" text="Josh Jonathan Jones"
+                                   styleClass="profile-header-name"/>
+                        </VBox>
+                    </HBox>
+
+                    <Separator styleClass="settings-divider"/>
+
+                    <VBox spacing="12">
+                        <Label text="Personal Information" styleClass="settings-section-title"/>
+
+                        <HBox spacing="14" alignment="CENTER_LEFT">
+                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                                <Image url="@../assets/logo/appointment/person.png"/>
+                            </ImageView>
+                            <Label text="Full Name" styleClass="info-row-label" minWidth="170"/>
+                            <Label fx:id="fullNameValueLabel" text="Josh Jonathan Jones"
+                                   styleClass="info-value-pill" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <HBox spacing="14" alignment="CENTER_LEFT">
+                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                                <Image url="@../assets/logo/auth/email_logo.png"/>
+                            </ImageView>
+                            <Label text="Email Address" styleClass="info-row-label" minWidth="170"/>
+                            <Label fx:id="emailValueLabel" text="josh.jones@email.com"
+                                   styleClass="info-value-pill" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <HBox spacing="14" alignment="CENTER_LEFT">
+                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                                <Image url="@../assets/logo/auth/phone_logo.png"/>
+                            </ImageView>
+                            <Label text="Contact Number" styleClass="info-row-label" minWidth="170"/>
+                            <Label fx:id="phoneValueLabel" text="+60 12-345-6789"
+                                   styleClass="info-value-pill" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+                <!-- Account Management and Security Card -->
+                <VBox styleClass="settings-card" spacing="16" maxWidth="Infinity">
+                    <Label text="Account Management and Security" styleClass="settings-card-title"/>
+
+                    <!-- Account Security -->
+                    <HBox styleClass="settings-info-row" spacing="18" alignment="CENTER_LEFT">
+                        <StackPane styleClass="settings-icon-tile" minWidth="83" minHeight="79"
+                                   prefWidth="83" prefHeight="79">
+                            <ImageView fitWidth="46" fitHeight="46" preserveRatio="true">
+                                <Image url="@../assets/logo/account_security.png"/>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="4" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Account Security" styleClass="settings-row-title"/>
+                            <Label text="Keep your account safe by using a strong password and not sharing your login details with others"
+                                   styleClass="settings-row-subtitle" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Data Privacy -->
+                    <HBox styleClass="settings-info-row" spacing="18" alignment="CENTER_LEFT">
+                        <StackPane styleClass="settings-icon-tile" minWidth="83" minHeight="79"
+                                   prefWidth="83" prefHeight="79">
+                            <ImageView fitWidth="46" fitHeight="46" preserveRatio="true">
+                                <Image url="@../assets/logo/data_privacy.png"/>
+                            </ImageView>
+                        </StackPane>
+                        <VBox spacing="4" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="Data Privacy" styleClass="settings-row-title"/>
+                            <Label text="Your personal information and pet details are kept private and are only used for appointment and grooming services"
+                                   styleClass="settings-row-subtitle" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Log Out (clickable row) -->
+                    <Button styleClass="settings-action-row" maxWidth="Infinity"
+                            onAction="#handleLogout">
+                        <graphic>
+                            <HBox spacing="18" alignment="CENTER_LEFT" maxWidth="Infinity">
+                                <ImageView fitWidth="46" fitHeight="46" preserveRatio="true">
+                                    <Image url="@../assets/logo/log_out_logo.png"/>
+                                </ImageView>
+                                <VBox spacing="4" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                                    <Label text="Log Out" styleClass="settings-row-title"/>
+                                    <Label text="Sign out of your account" styleClass="settings-row-subtitle"/>
+                                </VBox>
+                                <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                    <Image url="@../assets/logo/right_arrow.png"/>
+                                </ImageView>
+                            </HBox>
+                        </graphic>
+                    </Button>
+                </VBox>
+
+            </VBox>
+        </VBox>
+    </ScrollPane>
+
+    <!-- ============ LAYER 2: EDIT PROFILE DRAWER ============ -->
+    <StackPane fx:id="editDrawerOverlay" visible="false" managed="false">
+        <Region styleClass="drawer-backdrop" onMouseClicked="#handleCloseEditDrawer"/>
+
+        <VBox styleClass="drawer-card" spacing="18" prefWidth="420" maxWidth="420"
+              maxHeight="Infinity" StackPane.alignment="CENTER_RIGHT">
+            <padding>
+                <Insets top="24" right="24" bottom="24" left="24"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Edit Profile" styleClass="settings-card-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="✕" styleClass="drawer-close-button" onAction="#handleCloseEditDrawer"/>
+            </HBox>
+
+            <VBox spacing="6">
+                <Label text="Full Name" styleClass="info-row-label"/>
+                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                        <Image url="@../assets/logo/auth/name_logo.png"/>
+                    </ImageView>
+                    <TextField fx:id="editNameField" promptText="Enter your full name"
+                               HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Email Address" styleClass="info-row-label"/>
+                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                        <Image url="@../assets/logo/auth/email_logo.png"/>
+                    </ImageView>
+                    <TextField fx:id="editEmailField" promptText="Enter your email address"
+                               HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Contact Number" styleClass="info-row-label"/>
+                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
+                        <Image url="@../assets/logo/auth/phone_logo.png"/>
+                    </ImageView>
+                    <TextField fx:id="editPhoneField" promptText="Enter your contact number"
+                               HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </VBox>
+
+            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"
+                   visible="false" managed="false"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Save Changes" styleClass="settings-save-button" maxWidth="Infinity"
+                    onAction="#handleSaveProfile"/>
+        </VBox>
+    </StackPane>
+
+</StackPane>

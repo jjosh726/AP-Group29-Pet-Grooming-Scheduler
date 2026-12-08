@@ -46,6 +46,10 @@ public class MyGroomingService {
         return groomers;
     }
 
+    public MyGroomingRules rules() {
+        return rules;
+    }
+
     /*
     matches the breed name to size, for example:
     breed: "Shih Tzu" returns: "S"

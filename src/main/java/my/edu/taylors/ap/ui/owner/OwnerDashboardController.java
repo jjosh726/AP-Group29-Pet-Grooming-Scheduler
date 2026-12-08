@@ -68,13 +68,13 @@ public class OwnerDashboardController implements Navigable, ChildNavigable {
     }
 
     @FXML
-    public void handleViewPets(ActionEvent event) {
+    public void handleViewPets() {
         mainLayout.navigateTo("owner/MyPets.fxml");
     }
 
     @FXML
-    public void handleViewAppointments(ActionEvent event) {
-        mainLayout.navigateTo("owner/Appointments.fxml");
+    public void handleViewAppointments() {
+        mainLayout.navigateTo("owner/MyAppointments.fxml");
     }
 
 }

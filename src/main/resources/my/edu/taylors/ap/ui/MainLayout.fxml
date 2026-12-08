@@ -91,7 +91,7 @@
                                     </image>
                                 </ImageView>
                             </graphic>
-                            <userData><String fx:value="owner/Appointments.fxml"/></userData>
+                            <userData><String fx:value="owner/MyAppointments.fxml"/></userData>
                         </Button>
 
                         <Button fx:id="ownerBookAppointmentButton" text="Book Appointment"
