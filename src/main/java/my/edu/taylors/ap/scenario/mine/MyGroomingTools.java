@@ -82,10 +82,18 @@ public class MyGroomingTools {
 
     /*
     * bookAppointment tool.
-    * it takes in the owners id from ToolMemoryId, either the pet name or id,
+    * it takes in the owners id from ToolMemoryId, either the pet name or id,S
     * a serviceCode, date and start time.
     * */
-    @Tool("Book a grooming appointment for one of the current owner's pets. Returns the confirmed appointment booking information.")
+    @Tool("""
+    Book a grooming appointment for one of the current owner's pets.
+    Only use the exact appointment details approved by the customer.
+    If a booking fails due to a rule violation, do not retry
+    with a different date, time, pet or service.
+    Explain the restriction and wait for explicit customer approval
+    before attempting another booking with modified details.
+    Returns the confirmed appointment booking information.
+    """)
     public String bookAppointment(
             @ToolMemoryId String ownerId,
             @P("pet name (e.g. Mochi) or pet ID (e.g. PET-003)") String petNameOrId,

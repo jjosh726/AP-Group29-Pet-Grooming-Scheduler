@@ -478,11 +478,34 @@ public class AgentPawChatController implements Navigable {
         if (error instanceof InputGuardrailException) {
             return "Blocked by input guardrail: " + error.getMessage();
         }
+
         if (error instanceof OutputGuardrailException) {
             return "The agent's answer failed a safety check and was withheld. Please rephrase your question.";
         }
+
         for (Throwable t = error; t != null; t = t.getCause()) {
             if (t instanceof RuleViolationException rv) {
+                String message = String.valueOf(rv.getMessage());
+
+                if ("P4".equals(String.valueOf(rv.ruleId()))) {
+
+                    if (message.contains("XL dogs can only start")) {
+                        return "Sorry, XL dogs can only be scheduled at 9:00 AM. "
+                                + "Your requested appointment has not been booked. "
+                                + "Would you like to request a 9:00 AM appointment instead?";
+                    }
+
+                    if (message.contains("No groomer")) {
+                        return "Sorry, no suitable groomer is available at your requested time. "
+                                + "Your appointment has not been booked. "
+                                + "Would you like to try another date?";
+                    }
+                }
+                if ("P4".equals(String.valueOf(rv.ruleId()))) {
+                    return "Sorry, XL dogs can only be scheduled at 9:00 AM. "
+                            + "Your requested appointment has not been booked. "
+                            + "Would you like to request a 9:00 AM appointment instead?";
+                }
                 return "House rule " + rv.ruleId() + ": " + rv.getMessage();
             }
             if (t instanceof ConnectException) {

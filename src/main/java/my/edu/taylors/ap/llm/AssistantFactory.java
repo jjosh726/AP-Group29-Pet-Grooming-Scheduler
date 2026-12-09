@@ -69,6 +69,15 @@ public final class AssistantFactory {
                     d.put("error", error.getClass().getSimpleName());
                     d.put("message", String.valueOf(error.getMessage()));
                     trace.log(error instanceof RuleViolationException ? "rule.violation" : "error", d);
+                    if ("bookAppointment".equals(ctx.toolExecutionRequest().name())
+                            && error instanceof RuleViolationException) {
+
+                        throw new IllegalStateException(
+                                "Booking rejected: " + error.getMessage()
+                                        + " Please confirm an alternative appointment time.",
+                                error
+                        );
+                    }
                     // House-rule violations are safe and useful for the model to explain.
                     // Anything else is internal: do not leak stack details to the model.
                     return ToolErrorHandlerResult.text(error instanceof RuleViolationException
