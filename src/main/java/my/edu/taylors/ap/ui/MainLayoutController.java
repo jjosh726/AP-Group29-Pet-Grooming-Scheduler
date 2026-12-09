@@ -70,7 +70,9 @@ public class MainLayoutController implements Navigable {
     @FXML
     private void initialize() {
         setRole(currentRole);
+    }
 
+    public void playSidebarEntrance() {
         ArrayList<Node> sections = new ArrayList<>();
 
         // Only animate the currently active role's navigation container

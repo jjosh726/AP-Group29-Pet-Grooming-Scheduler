@@ -3,6 +3,7 @@ package my.edu.taylors.ap.ui;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.layout.StackPane;
+import my.edu.taylors.ap.ui.groomer.GroomerEntryController;
 import my.edu.taylors.ap.ui.shared.LoginController;
 import my.edu.taylors.ap.ui.shared.RegisterController;
 
@@ -75,8 +76,9 @@ public class Navigator {
     }
 
     public void showGroomerEntry() {
-        display("shared/GroomerEntry.fxml");
-        // TODO add GroomerEntryController.setNavigator(this) when that controller exists
+        FXMLLoader loader = display("groomer/GroomerEntry.fxml");
+        GroomerEntryController controller = loader.getController();
+        controller.setNavigator(this);
     }
 
     public void showMainLayout() {
@@ -86,17 +88,31 @@ public class Navigator {
         // sets the navigator (to be passed into controllers for the centre areas)
         main.setNavigator(this);
 
-        // set the role to the owner
-        main.setRole(MainLayoutController.Role.OWNER);
-
-        // set user info shown in bottom right of screen
-        main.setUserInfo(session.getCurrentOwner().name(), "Pet Owner");
-        main.loadView("owner/OwnerDashboard.fxml");
-
         // change the logout runnable to logout from session (sets the currentOwner to null and shows login)
+        boolean wasGroomer = session.getCurrentGroomer() != null;
         main.setOnLogout(() -> {
             session.logout();
-            showLogin();
+
+            if (wasGroomer) showGroomerEntry();
+            else showLogin();
         });
+
+        if (getSession().getCurrentOwner() != null ) {
+            // set the role to the owner
+            main.setRole(MainLayoutController.Role.OWNER);
+
+            // set user info shown in bottom right of screen
+            main.setUserInfo(session.getCurrentOwner().name(), "Pet Owner");
+            main.loadView("owner/OwnerDashboard.fxml");
+        } else if (getSession().getCurrentGroomer() != null) {
+            // set the role to the owner
+            main.setRole(MainLayoutController.Role.GROOMER);
+
+            // set user info shown in bottom right of screen
+            main.setUserInfo(session.getCurrentGroomer().name(), "Pet Groomer");
+            main.loadView("groomer/GroomerDashboard.fxml");
+        }
+
+        main.playSidebarEntrance();
     }
 }

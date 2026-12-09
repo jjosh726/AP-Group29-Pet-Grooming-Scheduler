@@ -15,6 +15,7 @@ public class UserSession {
     private final ConversationModel model;
     private final AgentRuntime runtime;
     private Owner currentOwner;
+    private Groomer currentGroomer;
     private final MyScenarioModule myModule;
 
     private Appointment pendingReschedule;
@@ -41,8 +42,17 @@ public class UserSession {
         this.currentOwner = owner;
     }
 
+    public Groomer getCurrentGroomer() {
+        return currentGroomer;
+    }
+
+    public void setCurrentGroomer(Groomer groomer) {
+        this.currentGroomer = groomer;
+    }
+
     public void logout() {
         this.currentOwner = null;
+        this.currentGroomer = null;
     }
 
     public ConversationModel getModel() {

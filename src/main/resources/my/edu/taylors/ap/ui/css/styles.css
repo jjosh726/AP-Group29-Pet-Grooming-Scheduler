@@ -571,6 +571,39 @@
     -fx-padding: 0;
 }
 
+/* ---- multi-line input, timestamps, thinking bubble ---- */
+
+.chat-input-box .text-area,
+.chat-input-box .text-area > .scroll-pane,
+.chat-input-box .text-area > .scroll-pane > .viewport,
+.chat-input-box .text-area .content {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.chat-input-box .text-area {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pg-navy;
+    -fx-prompt-text-fill: -pg-placeholder;
+}
+
+.chat-meta { -fx-font-size: 11px; -fx-text-fill: -pg-muted; }
+
+.thinking-bubble {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 10 16 10 14;
+}
+.thinking-title { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.paw-print { -fx-fill: #c9d0fb; }
+
+.thinking-ground { -fx-stroke: #e2e5dc; -fx-stroke-width: 1; -fx-stroke-dash-array: 4 4; }
+
 /* --------------------------------------------------------------------------
    8. Main Dashboard
    -------------------------------------------------------------------------- */
@@ -782,7 +815,7 @@
     -fx-border-radius: 15;
     -fx-padding: 22 18 22 18;
 }
-.calendar-header { -fx-font-size: 14px; -fx-text-fill: -pg-navy; -fx-padding: 6 8 12 8; }
+.calendar-header { -fx-font-size: 12px; -fx-text-fill: -pg-navy; -fx-padding: 6 8 12 8; }
 .calendar-cell {
     -fx-background-color: white;
     -fx-border-color: -pg-border;
@@ -798,11 +831,10 @@
 .event-pill-bath { -fx-background-color: #f4f6ff; -fx-border-color: #e4e8ff; }
 .event-pill-full { -fx-background-color: #fef4ff; -fx-border-color: #f4e4ff; }
 .event-pill-nail { -fx-background-color: #ecd7ff; -fx-border-color: #d8bcff; }
-.event-pill-deshed { -fx-background-color: #ecd7ff; -fx-border-color: #d8bcff; }
-/*TODO CHANGE DESHED COLOUR*/
+.event-pill-deshed { -fx-background-color: #d7f9ff; -fx-border-color: #58c4ef; }
 
-.event-pill-title  { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
-.event-pill-detail { -fx-font-size: 12px; -fx-text-fill: -pg-muted; }
+.event-pill-title  { -fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+.event-pill-detail { -fx-font-size: 10px; -fx-text-fill: -pg-muted; }
 
 /* Appointment detail card */
 .appt-card { -fx-background-radius: 3; -fx-padding: 5; }
@@ -811,8 +843,7 @@
 .appt-stripe-bath { -fx-background-color: #e4e8ff; }
 .appt-stripe-full { -fx-background-color: #f4e4ff; }
 .appt-stripe-nail { -fx-background-color: #e4cdff; }
-.appt-stripe-deshed { -fx-background-color: #e4cdff; }
-/*TODO CHANGE DESHED COLOUR*/
+.appt-stripe-deshed { -fx-background-color: #cdfdff; }
 
 .appt-title         { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
 .appt-chevron       { -fx-font-size: 10px; -fx-text-fill: -pg-navy; }
@@ -855,6 +886,44 @@
     -fx-faint-focus-color: transparent;
 }
 .book-button:hover { -fx-background-color: #f5f6fa; }
+
+/* scrollable list of pills inside a calendar day cell */
+.cell-scroll,
+.cell-scroll > .viewport,
+.cell-scroll .corner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.cell-scroll { -fx-focus-color: transparent; -fx-faint-focus-color: transparent; }
+
+/* thin, rounded, only visible when needed */
+.cell-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 6;
+    -fx-padding: 0 1 0 1;
+}
+.cell-scroll .scroll-bar:vertical .track,
+.cell-scroll .scroll-bar:vertical .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.cell-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: #cfd4e6;
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+}
+.cell-scroll .scroll-bar:vertical .thumb:hover { -fx-background-color: #aeb6d6; }
+.cell-scroll .scroll-bar .increment-button,
+.cell-scroll .scroll-bar .decrement-button,
+.cell-scroll .scroll-bar .increment-arrow,
+.cell-scroll .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+    -fx-background-color: transparent;
+    -fx-shape: " ";
+}
 
 /* --------------------------------------------------------------------------
    13. Settings
@@ -946,4 +1015,44 @@
     -fx-border-color: #eaeaea;
     -fx-border-radius: 3;
     -fx-padding: 13 14 13 14;
+}
+
+/* --------------------------------------------------------------------------
+   15. Groomer Entry
+   -------------------------------------------------------------------------- */
+
+/* groomer selector button on GroomerEntry */
+.groomer-select-button {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: -pg-placeholder;
+    -fx-border-radius: 10;
+    -fx-text-fill: -pg-placeholder;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+.groomer-select-button:hover {
+    -fx-border-color: -pg-navy;
+    -fx-text-fill: -pg-navy;
+}
+
+/* --------------------------------------------------------------------------
+   16. Pets and Owners (groomer)
+   -------------------------------------------------------------------------- */
+.search-filter-bar {
+    -fx-background-color: #FFFAF2;
+    -fx-border-color: #F6E9E9;
+    -fx-border-radius: 11;
+    -fx-background-radius: 11;
+    -fx-padding: 10 12 10 12;
+}
+.search-box { -fx-border-color: #7E8692; }
+.filter-button {
+    -fx-background-color: white;
+    -fx-border-color: #D9D3D3;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #716B6B;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
 }

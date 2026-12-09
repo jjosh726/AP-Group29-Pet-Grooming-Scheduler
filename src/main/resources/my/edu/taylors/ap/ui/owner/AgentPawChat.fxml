@@ -172,7 +172,8 @@
             </ScrollPane>
 
             <VBox styleClass="chat-input-box" spacing="6">
-                <TextField fx:id="messageInput" promptText="Ask me anything..." onAction="#handleSend"/>
+                <TextArea fx:id="messageInput" promptText="Ask me anything... (Shift+Enter for a new line)"
+                          wrapText="true" prefRowCount="1"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10">
                     <Label fx:id="statusLabel" styleClass="muted-text"/>
                     <HBox HBox.hgrow="ALWAYS"/>

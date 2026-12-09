@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="completedScroll" styleClass="chat-scroll"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.groomer.CompletedVisitsController">
+
+    <VBox fx:id="completedWrapper">
+        <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+        <VBox fx:id="completedPanel" styleClass="main-panel" spacing="21" VBox.vgrow="ALWAYS">
+
+            <!-- ============ PAST WEEK ============ -->
+            <Label text="Completed Visits this Past Week" styleClass="list-heading"/>
+
+            <ScrollPane fx:id="pastWeekScroll" styleClass="chat-scroll"
+                        fitToHeight="true" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER">
+                <HBox fx:id="pastWeekList" spacing="10">
+                    <!-- Template
+                    <HBox styleClass="appt-card" spacing="9" prefWidth="244">
+                        <Region styleClass="appt-stripe, appt-stripe-bath" prefWidth="5" minWidth="5"/>
+                        <VBox spacing="9" HBox.hgrow="ALWAYS">
+                            <Label text="Bath &amp; Blow-dry" styleClass="appt-title"/>
+                            <Label text="Details" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox spacing="3" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../assets/logo/my_pets_logo.png"/>
+                                        </image>
+                                    </ImageView>
+                                    <Label text="Biscuit" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../assets/logo/appointment/person.png"/>
+                                        </image>
+                                    </ImageView>
+                                    <Label text="Josh Jonathan Jones (OWN-01)" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../assets/logo/my_appointments_logo.png"/>
+                                        </image>
+                                    </ImageView>
+                                    <Label text="1:00pm - 2:00pm" styleClass="appt-detail"/>
+                                </HBox>
+                                <HBox spacing="3" alignment="CENTER_LEFT">
+                                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                                        <image>
+                                            <Image url="@../assets/logo/appointment/calendar.png"/>
+                                        </image>
+                                    </ImageView>
+                                    <Label text="Sunday, 22nd November 2026" styleClass="appt-detail"/>
+                                </HBox>
+                            </VBox>
+                            <Label text="Pricing" styleClass="appt-section-label"/>
+                            <VBox spacing="3">
+                                <HBox><Label text="Base Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM45.00" styleClass="appt-detail"/></HBox>
+                                <HBox><Label text="First Visit Discount (9%)" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="(RM4.05)" styleClass="appt-detail"/></HBox>
+                                <HBox><Label text="Size Surcharge" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM25.00" styleClass="appt-detail"/></HBox>
+                            </VBox>
+                            <Separator styleClass="table-line"/>
+                            <HBox><Label text="Total Price" styleClass="appt-detail"/><Region HBox.hgrow="ALWAYS"/><Label text="RM65.95" styleClass="appt-detail"/></HBox>
+                        </VBox>
+                    </HBox>
+                    -->
+                </HBox>
+            </ScrollPane>
+
+            <!-- ============ ALL PREVIOUS ============ -->
+            <Label text="All Previous Completed Visits" styleClass="list-heading"/>
+
+            <FlowPane fx:id="previousFullGrid" hgap="10" vgap="10">
+                <!-- same completed visit card as above -->
+            </FlowPane>
+
+            <Region VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

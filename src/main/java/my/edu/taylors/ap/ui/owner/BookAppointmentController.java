@@ -14,11 +14,15 @@ import my.edu.taylors.ap.ui.ChildNavigable;
 import my.edu.taylors.ap.ui.MainLayoutController;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
+import my.edu.taylors.ap.ui.util.Animations;
+import my.edu.taylors.ap.ui.util.PetCardArt;
 import my.edu.taylors.ap.ui.util.ServiceCardGenerator;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.*;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class BookAppointmentController implements Navigable, ChildNavigable {
@@ -107,6 +111,8 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
             Appointment pending = navigator.getSession().takePendingReschedule();
             if (pending != null) startReschedule(pending);
 
+            playFormAnimation();
+
         } catch (DataAccessException e) {
             Alert a = new Alert(Alert.AlertType.ERROR, e.getClass().getSimpleName() + ": " + e.getMessage());
             a.setHeaderText("Data could not be accessed.");
@@ -188,6 +194,17 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
         // defaults so the boxes aren't blank
         hourComboBox.setValue("10");
         minuteComboBox.setValue("00");
+
+        // disable mondays
+        datePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                if (!empty && date != null && date.getDayOfWeek() == DayOfWeek.MONDAY) {
+                    setDisable(true);
+                }
+            }
+        });
     }
 
     @FXML
@@ -206,6 +223,11 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
                 || hourComboBox.getValue() == null
                 || minuteComboBox.getValue() == null) {
             showError("Please select a pet, service, date, and time.");
+            return false;
+        }
+
+        if (datePicker.getValue().getDayOfWeek() == DayOfWeek.MONDAY) {
+            availabilityStatusLabel.setText("Unavailable: We are closed on Mondays. Operating hours are 9:00-18:00, Tuesday to Sunday.");
             return false;
         }
 
@@ -238,6 +260,11 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
             LocalDate selectedDate = datePicker.getValue();
             LocalTime startTime = getSelectedTime();
             LocalTime endTime = startTime.plusMinutes(est.minutes());
+
+            if ("XL".equals(est.size()) && !startTime.equals(LocalTime.of(9, 0))) {
+                availabilityStatusLabel.setText("Unavailable: XL dogs can only start at 09:00.");
+                return false;
+            }
 
             // check if session goes past closing time (18:00)
             if (endTime.isAfter(LocalTime.of(18, 0))) {
@@ -409,6 +436,8 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
             confirmationContainer.setVisible(true);
             confirmationContainer.setManaged(true);
 
+            playConfirmationAnimation();
+
         } catch (Exception e) {
             showError(e.getMessage());
         }
@@ -465,6 +494,8 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
             petCard.getStyleClass().add("booking-pet-card");
             petCard.setPrefWidth(142);
             petCard.setPrefHeight(150);
+
+            PetCardArt.attach(petCard, pet.breed(), pet.petId(), 0.85, 0.25, 26, 20);
 
             petCard.setOnMouseClicked(event -> {
                 selectedPetId = pet.petId();
@@ -537,6 +568,7 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
     @FXML
     public void handleRescheduleConfirmed(ActionEvent actionEvent) {
         startReschedule(bookedAppointment);
+        playFormAnimation();
     }
 
     private void startReschedule(Appointment appt) {
@@ -569,5 +601,26 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
         bookingFormContainer.setManaged(true);
 
         handleCheckAvailability();
+    }
+
+    // ---------------------------------------------------
+    // ANIMATIONS
+    // ---------------------------------------------------
+
+    // booking form: each section of the form, then the pet and service cards inside it
+    private void playFormAnimation() {
+        List<Node> sections = new ArrayList<>(bookingFormContainer.getChildren());
+        Animations.playStaggeredEntrance(sections, 380, 90, 18);
+
+        List<Node> cards = new ArrayList<>();
+        cards.addAll(petsSelectionContainer.getChildren());
+        cards.addAll(servicesSelectionContainer.getChildren());
+        Animations.playStaggeredEntrance(cards, 320, 50, 10);
+    }
+
+    // confirmation state: the heading/card/buttons stagger in
+    private void playConfirmationAnimation() {
+        List<Node> items = new ArrayList<>(confirmationContainer.getChildren());
+        Animations.playStaggeredEntrance(items, 380, 100, 18);
     }
 }

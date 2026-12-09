@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.image.Image?>
 <ScrollPane fx:id="dashboardScroll" styleClass="chat-scroll"
             fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER"
             stylesheets="@../css/styles.css"
@@ -36,7 +37,11 @@
             <HBox fx:id="statCardsRow" spacing="30">
                 <VBox fx:id="petsCard" styleClass="card, card-peach" prefWidth="270" prefHeight="139" HBox.hgrow="ALWAYS">
                     <HBox styleClass="card-header">
-                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true"/>
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/my_pets_logo.png" />
+                            </image>
+                        </ImageView>
                         <Label text="Your Pets" styleClass="card-header"/>
                     </HBox>
                     <HBox alignment="CENTER_LEFT" spacing="14" VBox.vgrow="ALWAYS">
@@ -50,7 +55,11 @@
 
                 <VBox fx:id="appointmentsCard" styleClass="card, card-blue" prefWidth="270" prefHeight="139" HBox.hgrow="ALWAYS">
                     <HBox styleClass="card-header">
-                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true"/>
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/appointments_calendar.png" />
+                            </image>
+                        </ImageView>
                         <Label text="Your Appointments" styleClass="card-header"/>
                     </HBox>
                     <HBox alignment="CENTER_LEFT" spacing="14" VBox.vgrow="ALWAYS">
@@ -65,7 +74,11 @@
 
                 <VBox fx:id="groomersCard" styleClass="card, card-lavender" prefWidth="331" prefHeight="139" HBox.hgrow="ALWAYS">
                     <HBox styleClass="card-header">
-                        <ImageView fitWidth="24" fitHeight="22" preserveRatio="true"/>
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/agent_paw_logo.png" />
+                            </image>
+                        </ImageView>
                         <Label text="Meet Our Groomers!" styleClass="card-header"/>
                     </HBox>
                     <VBox spacing="8" VBox.vgrow="ALWAYS">
@@ -82,7 +95,11 @@
             <!-- ===== GROOMING SERVICES ===== -->
             <VBox spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <ImageView fitWidth="22" fitHeight="18" preserveRatio="true"/>
+                    <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                        <image>
+                            <Image url="@../assets/logo/my_pets_logo.png" />
+                        </image>
+                    </ImageView>
                     <Label text="Our Grooming Services" styleClass="section-title"/>
                 </HBox>
 
@@ -117,7 +134,11 @@
                 <VBox spacing="40" prefWidth="380" HBox.hgrow="ALWAYS">
                     <VBox fx:id="locationCard" styleClass="card, card-peach" prefHeight="138">
                         <HBox styleClass="card-header">
-                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true"/>
+                            <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/location.png" />
+                                </image>
+                            </ImageView>
                             <Label text="Our Location" styleClass="card-header"/>
                         </HBox>
                         <Label fx:id="locationNameLabel" text="Pawsome Grooming Studio" styleClass="stat-caption"/>
@@ -131,7 +152,11 @@
 
                     <VBox fx:id="hoursCard" styleClass="card, card-hours" prefHeight="138">
                         <HBox styleClass="card-header">
-                            <ImageView fitWidth="22" fitHeight="22" preserveRatio="true"/>
+                            <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                                <image>
+                                    <Image url="@../assets/logo/operating_hours.png" />
+                                </image>
+                            </ImageView>
                             <Label text="Operating Hours" styleClass="card-header"/>
                         </HBox>
                         <HBox alignment="CENTER_LEFT">
@@ -150,7 +175,11 @@
 
                 <VBox fx:id="policyCard" styleClass="card, card-policy" spacing="10" prefWidth="530" HBox.hgrow="ALWAYS">
                     <HBox styleClass="card-header">
-                        <ImageView fitWidth="24" fitHeight="24" preserveRatio="true"/>
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/care_policy.png" />
+                            </image>
+                        </ImageView>
                         <Label text="Care Policy" styleClass="card-header"/>
                     </HBox>
 
@@ -179,7 +208,11 @@
 
                     <HBox styleClass="card-header">
                         <padding><Insets top="6"/></padding>
-                        <ImageView fitWidth="24" fitHeight="24" preserveRatio="true"/>
+                        <ImageView fitWidth="26" fitHeight="23" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/care_policy.png" />
+                            </image>
+                        </ImageView>
                         <Label text="Frequently Asked Questions (FAQs)" styleClass="card-header"/>
                     </HBox>
 
