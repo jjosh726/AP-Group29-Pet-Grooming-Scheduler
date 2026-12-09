@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="petsOwnersScroll" styleClass="chat-scroll"
+            fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="my.edu.taylors.ap.ui.groomer.PetsAndOwnersController">
+
+    <VBox fx:id="petsOwnersWrapper">
+        <padding><Insets top="2" right="16" bottom="22" left="2"/></padding>
+
+        <VBox styleClass="main-panel" spacing="22" VBox.vgrow="ALWAYS">
+
+            <!-- ===== HEADER ===== -->
+            <VBox spacing="4">
+                <Label text="All Pets and Owners" styleClass="page-title"/>
+                <Label text="All pets and their corresponding owners." styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- ===== SEARCH AND FILTER BAR ===== -->
+            <HBox fx:id="searchFilterBar" styleClass="search-filter-bar" spacing="14" alignment="CENTER_LEFT">
+
+                <!-- Search field -->
+                <HBox styleClass="input-box, search-box" alignment="CENTER_LEFT" spacing="10"
+                      prefWidth="350" minWidth="220" prefHeight="43" HBox.hgrow="SOMETIMES">
+                    <padding><Insets top="0" right="14" bottom="0" left="14"/></padding>
+                    <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                        <Image url="@../assets/logo/groomer/search.png"/>
+                    </ImageView>
+                    <TextField fx:id="searchField" promptText="Search anything..."
+                               styleClass="transparent-field" HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- Filters dropdown -->
+                <MenuButton fx:id="filterButton" text="Filters" styleClass="filter-button"
+                            prefWidth="143" prefHeight="43" popupSide="BOTTOM">
+                    <graphic>
+                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                            <Image url="@../assets/logo/groomer/filter.png"/>
+                        </ImageView>
+                    </graphic>
+                    <!-- template
+                    <CheckMenuItem text="Size S"/>
+                    <CheckMenuItem text="Size M"/>
+                    <CheckMenuItem text="Size L"/>
+                    <CheckMenuItem text="Size XL"/>
+                    -->
+                </MenuButton>
+            </HBox>
+
+            <!-- ===== TABLE ===== -->
+            <GridPane fx:id="petsOwnersGrid">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="6.5"  halignment="LEFT"/>   <!-- Pet ID -->
+                    <ColumnConstraints percentWidth="8.7"  halignment="LEFT"/>   <!-- Pet Name -->
+                    <ColumnConstraints percentWidth="13.0" halignment="LEFT"/>   <!-- Pet Breed -->
+                    <ColumnConstraints percentWidth="4.3"  halignment="CENTER"/> <!-- Size -->
+                    <ColumnConstraints percentWidth="10.9" halignment="CENTER"/> <!-- Previous Visits -->
+                    <ColumnConstraints percentWidth="8.7"  halignment="LEFT"/>   <!-- Owner ID -->
+                    <ColumnConstraints percentWidth="17.4" halignment="LEFT"/>   <!-- Owner Name -->
+                    <ColumnConstraints percentWidth="17.4" halignment="LEFT"/>   <!-- Email -->
+                    <ColumnConstraints percentWidth="13.1" halignment="LEFT"/>   <!-- Phone Number -->
+                </columnConstraints>
+
+                <!-- header (row 0) + divider (row 1). Controller appends data rows from row 2. -->
+                <Label text="Pet ID"          styleClass="table-header-cell" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Label text="Pet Name"        styleClass="table-header-cell" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="Pet Breed"       styleClass="table-header-cell" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                <Label text="Size"            styleClass="table-header-cell" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                <Label text="Previous Visits" styleClass="table-header-cell" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                <Label text="Owner ID"        styleClass="table-header-cell" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+                <Label text="Owner Name"      styleClass="table-header-cell" GridPane.columnIndex="6" GridPane.rowIndex="0"/>
+                <Label text="Email"           styleClass="table-header-cell" GridPane.columnIndex="7" GridPane.rowIndex="0"/>
+                <Label text="Phone Number"    styleClass="table-header-cell" GridPane.columnIndex="8" GridPane.rowIndex="0"/>
+                <Separator styleClass="table-line" GridPane.columnSpan="9" GridPane.rowIndex="1"/>
+
+                <!-- row template
+                <Label text="PET-001"  styleClass="table-cell" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <Label text="Mochi"    styleClass="table-cell" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                <Label text="Shih Tzu" styleClass="table-cell" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                <Label text="S"        styleClass="table-cell" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+                <Label text="3"        styleClass="table-cell" GridPane.columnIndex="4" GridPane.rowIndex="2"/>
+                <Label text="OWN-01"   styleClass="table-cell" GridPane.columnIndex="5" GridPane.rowIndex="2"/>
+                <Label text="Josh Jonathan Jones" styleClass="table-cell" GridPane.columnIndex="6" GridPane.rowIndex="2"/>
+                <Label text="josh.jones@gmail.com" styleClass="table-cell" GridPane.columnIndex="7" GridPane.rowIndex="2"/>
+                <Label text="+60 12-384 9102" styleClass="table-cell" GridPane.columnIndex="8" GridPane.rowIndex="2"/>
+                <Separator styleClass="table-line" GridPane.columnSpan="9" GridPane.rowIndex="3"/>
+                -->
+            </GridPane>
+
+            <!-- shown by the controller when search/filter returns nothing -->
+            <Label fx:id="emptyLabel" text="No pets match your search." styleClass="muted-text"
+                   visible="false" managed="false"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

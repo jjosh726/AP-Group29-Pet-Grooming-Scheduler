@@ -3,6 +3,7 @@ package my.edu.taylors.ap.ui.owner;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,6 +18,7 @@ import my.edu.taylors.ap.ui.ChildNavigable;
 import my.edu.taylors.ap.ui.MainLayoutController;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
+import my.edu.taylors.ap.ui.util.Animations;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -70,6 +72,8 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
 
             loadUpcomingAndPreviousAppointment();
             loadAllAppointments();
+
+            playCalendarAnimation();
         } catch (DataAccessException e) {
             Alert a = new Alert(Alert.AlertType.ERROR, e.getClass().getSimpleName() + ": " + e.getMessage());
             a.setHeaderText("Data could not be accessed.");
@@ -96,6 +100,8 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
         else month--;
 
         loadCalendar();
+
+        playCalendarAnimationWithoutSidebar();
     }
 
     @FXML
@@ -109,6 +115,8 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
         else month++;
 
         loadCalendar();
+
+        playCalendarAnimationWithoutSidebar();
     }
 
     @FXML
@@ -118,6 +126,8 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
 
         fullListViewContainer.setVisible(true);
         fullListViewContainer.setManaged(true);
+
+        playFullListAnimation();
     }
 
     @FXML
@@ -132,6 +142,8 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
 
         fullListViewContainer.setVisible(false);
         fullListViewContainer.setManaged(false);
+
+        playCalendarAnimation();
     }
 
     // ---------------------------------------------------
@@ -389,8 +401,23 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
 
 
             // one day may have multiple events
+            // they scroll inside the cell instead of stretching it
             List<VBox> eventPills = generateEventPills(todaysAppointments);
-            calendarCell.getChildren().addAll(eventPills);
+            if (!eventPills.isEmpty()) {
+                VBox pillBox = new VBox(4);
+                pillBox.getChildren().addAll(eventPills);
+
+                ScrollPane pillScroll = new ScrollPane(pillBox);
+                pillScroll.getStyleClass().add("cell-scroll");
+                pillScroll.setFitToWidth(true);
+                pillScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                pillScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                pillScroll.setMinHeight(0);      // lets the cell keep its row height
+                pillScroll.setPrefHeight(0);
+                VBox.setVgrow(pillScroll, Priority.ALWAYS);
+
+                calendarCell.getChildren().add(pillScroll);
+            }
 
             calendarGrid.add(calendarCell, col, row);
 
@@ -570,5 +597,54 @@ public class MyAppointmentsController implements Navigable, ChildNavigable {
     public void rescheduleAppointment(Appointment a) {
         navigator.getSession().setPendingReschedule(a);
         mainLayout.navigateTo("owner/BookAppointment.fxml");
+    }
+
+    // ---------------------------------------------------
+    // ANIMATIONS
+    // ---------------------------------------------------
+
+    // calendar view: header, then calendar cells, then the sidebar cards
+    private void playCalendarAnimation() {
+        List<Node> items = new ArrayList<>();
+
+        // week rows of the calendar (row 0 is the Mon-Sun header)
+        for (int r = 1; r < calendarGrid.getRowConstraints().size(); r++) {
+            final int row = r;
+            calendarGrid.getChildren().stream()
+                    .filter(n -> GridPane.getRowIndex(n) != null && GridPane.getRowIndex(n) == row)
+                    .forEach(items::add);
+        }
+
+        // sidebar cards (upcoming + previous)
+        items.addAll(upcomingSidebarList.getChildren());
+        items.addAll(previousSidebarList.getChildren());
+
+        // cells animate one by one, so keep the stagger small
+        Animations.playStaggeredEntrance(items, 320, 18, 10);
+    }
+
+    private void playCalendarAnimationWithoutSidebar() {
+        List<Node> items = new ArrayList<>();
+
+        // week rows of the calendar (row 0 is the Mon-Sun header)
+        for (int r = 1; r < calendarGrid.getRowConstraints().size(); r++) {
+            final int row = r;
+            calendarGrid.getChildren().stream()
+                    .filter(n -> GridPane.getRowIndex(n) != null && GridPane.getRowIndex(n) == row)
+                    .forEach(items::add);
+        }
+
+        // cells animate one by one, so keep the stagger small
+        Animations.playStaggeredEntrance(items, 320, 18, 10);
+    }
+
+
+    // full list view: upcoming cards, then previous cards
+    private void playFullListAnimation() {
+        List<Node> items = new ArrayList<>();
+        items.addAll(upcomingFullGrid.getChildren());
+        items.addAll(previousFullGrid.getChildren());
+
+        Animations.playStaggeredEntrance(items, 380, 70, 16);
     }
 }

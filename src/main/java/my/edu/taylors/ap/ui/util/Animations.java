@@ -1,9 +1,6 @@
 package my.edu.taylors.ap.ui.util;
 
-import javafx.animation.FadeTransition;
-import javafx.animation.Interpolator;
-import javafx.animation.ParallelTransition;
-import javafx.animation.TranslateTransition;
+import javafx.animation.*;
 import javafx.scene.Node;
 import javafx.util.Duration;
 
@@ -38,4 +35,23 @@ public class Animations {
         }
     }
 
+    public static void fadeIn(Node node, double durationMs) {
+        node.setOpacity(0);
+        FadeTransition fade = new FadeTransition(Duration.millis(durationMs), node);
+        fade.setToValue(1.0);
+        fade.setInterpolator(Interpolator.EASE_OUT);
+        fade.play();
+    }
+
+    /** Gently bobs a node up and down forever. Call stop() on the result when done. */
+    public static Animation startBobbing(Node node, double offsetY, double halfPeriodMs) {
+        TranslateTransition bob = new TranslateTransition(Duration.millis(halfPeriodMs), node);
+        bob.setFromY(0);
+        bob.setToY(offsetY);
+        bob.setAutoReverse(true);
+        bob.setCycleCount(Animation.INDEFINITE);
+        bob.setInterpolator(Interpolator.EASE_BOTH);
+        bob.play();
+        return bob;
+    }
 }

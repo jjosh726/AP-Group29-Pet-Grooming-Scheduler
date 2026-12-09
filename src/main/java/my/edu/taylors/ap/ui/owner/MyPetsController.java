@@ -15,6 +15,7 @@ import my.edu.taylors.ap.scenario.mine.Pet;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
 import my.edu.taylors.ap.ui.util.Animations;
+import my.edu.taylors.ap.ui.util.PetCardArt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -167,6 +168,8 @@ public class MyPetsController implements Navigable {
             petCard.getStyleClass().add("pet-card");
             petCard.setPrefWidth(300);
             petCard.setPrefHeight(200);
+
+            PetCardArt.attach(petCard, pet.breed(), pet.petId());
 
             petsGrid.getChildren().add(petCard);
         }

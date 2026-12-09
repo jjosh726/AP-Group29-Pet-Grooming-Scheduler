@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox minHeight="760" prefHeight="800" prefWidth="1280"
+      styleClass="app-root, groomer-theme" stylesheets="@../css/styles.css"
+      xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.groomer.GroomerEntryController">
+
+    <!-- LEFT -->
+    <VBox fx:id="brandPanel" alignment="CENTER" prefWidth="640" spacing="8" HBox.hgrow="ALWAYS">
+        <ImageView fitHeight="137.0" fitWidth="151.0" preserveRatio="true">
+            <image>
+                <Image url="@../assets/branding/pawsome_grooming_logo_white.png" />
+            </image>
+        </ImageView>
+        <ImageView fx:id="brandTitle" fitHeight="67.0" fitWidth="590.0" preserveRatio="true">
+            <image>
+                <Image url="@../assets/branding/pawsome_grooming_title.png" />
+            </image>
+        </ImageView>
+        <Label styleClass="brand-subtitle" text="Every pet deserves a spa day" />
+    </VBox>
+
+    <!-- RIGHT -->
+    <StackPane prefWidth="400" HBox.hgrow="ALWAYS">
+        <padding><Insets bottom="40" left="0" right="36" top="40" /></padding>
+
+        <VBox styleClass="main-panel, auth-card">
+            <VBox fx:id="loginForm" alignment="CENTER" spacing="22" VBox.vgrow="ALWAYS">
+                <padding><Insets left="30" right="30" /></padding>
+
+                <VBox alignment="CENTER" spacing="2">
+                    <Label alignment="CENTER" maxWidth="Infinity" styleClass="page-title" text="Groomer Portal" />
+                    <Label alignment="CENTER" maxWidth="Infinity" styleClass="auth-subtitle" text="Let's see what appointments you have today." />
+                    <Label alignment="CENTER" maxWidth="Infinity" styleClass="auth-subtitle" wrapText="true" textAlignment="CENTER"
+                           text="NOTE: As this is a prototype system, passwords are not hashed. Try logging in with the name 'Mei' and password '12345678'." />
+                </VBox>
+
+                <VBox spacing="11">
+                    <Label styleClass="auth-label" text="Your Name" />
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding><Insets left="12.0" right="12.0" /></padding>
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/auth/name_logo.png" />
+                            </image>
+                        </ImageView>
+                        <TextField fx:id="nameField" prefHeight="43.0" promptText="Enter your Name"
+                                   styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="11">
+                    <Label styleClass="auth-label" text="Your Password" />
+                    <HBox alignment="CENTER_LEFT" prefHeight="43.0" spacing="10.0" styleClass="input-box">
+                        <padding><Insets left="12.0" right="12.0" /></padding>
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../assets/logo/auth/password_logo.png" />
+                            </image>
+                        </ImageView>
+                        <PasswordField fx:id="passwordField" prefHeight="43.0" promptText="Enter your Password"
+                                       styleClass="transparent-field" HBox.hgrow="ALWAYS" />
+                    </HBox>
+                </VBox>
+
+                <Label fx:id="errorLabel" managed="false" maxWidth="Infinity" styleClass="auth-error" visible="false" wrapText="true" />
+
+                <VBox>
+                    <padding><Insets bottom="10" top="10" /></padding>
+                    <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" onAction="#handleLogin" prefHeight="49" styleClass="btn-primary" text="Log in" />
+                </VBox>
+            </VBox>
+
+            <Hyperlink fx:id="ownerViewLink" alignment="CENTER" maxWidth="Infinity" onAction="#handleEnterOwnerView" styleClass="auth-muted-link" text="Enter Owner View" />
+        </VBox>
+    </StackPane>
+</HBox>

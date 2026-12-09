@@ -12,7 +12,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import my.edu.taylors.ap.AgentRuntime;
@@ -36,6 +38,26 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
+import javafx.scene.Group;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Ellipse;
+import javafx.scene.shape.Shape;
+import javafx.util.Duration;
+import my.edu.taylors.ap.ui.util.ThinkingScenes;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 public class AgentPawChatController implements Navigable {
 
     // header buttons
@@ -44,7 +66,8 @@ public class AgentPawChatController implements Navigable {
     @FXML private Button dataButton;
 
     // message input
-    @FXML private TextField messageInput;
+    @FXML private TextArea messageInput;
+    @FXML private Button sendButton;
 
     // for UI changes and animations
     @FXML private VBox welcomeContainer;
@@ -59,6 +82,34 @@ public class AgentPawChatController implements Navigable {
     @FXML private ListView<String> traceListView;
     @FXML private ComboBox<Path> dataFileCombo;
     @FXML private TextArea dataTextArea;
+
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("h:mma", Locale.ENGLISH);
+
+    private record Phase(int fromSecond, String text, int scene) { }
+    private static final List<Phase> PHASES = List.of(
+            new Phase(0,  "Pawing for an answer...", 0),
+            new Phase(5,  "Sniffing out the details...", 1),
+            new Phase(12, "Chasing a tangled thought...", 2),
+            new Phase(20, "Digging up a bone of an answer...", 3),
+            new Phase(30, "Zoomies while we wait!", 4),
+            new Phase(45, "Taking a quick catnap...", 5),
+            new Phase(65, "Still on it! Big thoughts take time...", 6)
+    );
+
+    private LocalTime lastUserTime;        // time of the latest USER bubble (for fallback elapsed time)
+    private Long waitStartNanos;           // set in run(); null if this view was opened mid-wait
+    private Long pendingElapsedMs;         // exact response time handed from run() to the AGENT bubble
+
+    private ChangeListener<Boolean> busyListener;
+    private HBox thinkingRow;
+    private Label thinkingTitle;
+    private Label thinkingTimer;
+    private Pane thinkingStage;
+    private Runnable stopScene;
+    private int currentScene = -1;
+    private long thinkingStartNanos;
+    private Timeline thinkingTimeline;
+    private Animation thinkingBob;
 
     // FROM SKELETON UI
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -89,7 +140,7 @@ public class AgentPawChatController implements Navigable {
         if (!model.entries().isEmpty()) {
             showChatView();
             for (ConversationModel.Entry entry : model.entries()) {
-                addMessageBubble(entry);
+                addMessageBubble(entry, false);
             }
             Platform.runLater(() -> chatScrollPane.setVvalue(1.0));
         }
@@ -100,7 +151,7 @@ public class AgentPawChatController implements Navigable {
                 if (change.wasAdded()) {
                     showChatView();
                     for (ConversationModel.Entry entry : change.getAddedSubList()) {
-                        addMessageBubble(entry);
+                        addMessageBubble(entry, false);
                     }
                     Platform.runLater(() -> chatScrollPane.setVvalue(1.0));
                 }
@@ -145,50 +196,200 @@ public class AgentPawChatController implements Navigable {
 
         // Auto-refresh Data tab after AI tool calls
         this.afterEachCall = this::refreshDataView;
+
+        // at the end of setNavigator (after afterEachCall is set)
+        sendButton.disableProperty().bind(model.busyProperty());
+
+        busyListener = (obs, wasBusy, isBusy) -> {
+            if (isBusy) showThinking(); else hideThinking();
+        };
+        model.busyProperty().addListener(new WeakChangeListener<>(busyListener));
+        if (model.busyProperty().get()) showThinking();   // reopened the view mid-wait
     }
 
-    private void addMessageBubble(ConversationModel.Entry entry) {
+    private void addMessageBubble(ConversationModel.Entry entry, boolean animate) {
+        Node row = null;
+
         if (entry.role() == ConversationModel.Role.USER) {
-            // From the user
+            lastUserTime = entry.time();
 
             Label prompt = new Label(entry.text());
-            prompt.maxWidth(600);
-            prompt.getStyleClass().add("chat-bubble-user");
+            prompt.setMaxWidth(600);
             prompt.setWrapText(true);
+            prompt.getStyleClass().add("chat-bubble-user");
 
-            HBox promptContainer = new HBox(prompt);
-            promptContainer.setAlignment(Pos.CENTER_RIGHT);
+            Label meta = new Label("Sent " + TIME_FORMAT.format(entry.time()));
+            meta.getStyleClass().add("chat-meta");
 
-            messagesContainer.getChildren().add(promptContainer);
+            VBox box = new VBox(4, prompt, meta);
+            box.setAlignment(Pos.CENTER_RIGHT);
+            HBox container = new HBox(box);
+            container.setAlignment(Pos.CENTER_RIGHT);
+            row = container;
+
         } else if (entry.role() == ConversationModel.Role.AGENT) {
-            // From the AI model
-
-            // TextFlow allows for mixing bold, italic and regular text inline
-            // while automatically wrapping lines
             TextFlow replyFlow = createFormattedTextFlow(entry.text());
             replyFlow.setMaxWidth(581);
             replyFlow.getStyleClass().add("chat-bubble-ai");
 
-            HBox replyContainer = new HBox(replyFlow);
-            replyContainer.setAlignment(Pos.CENTER_LEFT);
+            String metaText = "Replied " + TIME_FORMAT.format(entry.time());
+            Long ms = resolveElapsedMs(entry);
+            if (ms != null) metaText += " · took " + formatElapsed(ms);
+            Label meta = new Label(metaText);
+            meta.getStyleClass().add("chat-meta");
 
-            messagesContainer.getChildren().add(replyContainer);
+            VBox box = new VBox(4, replyFlow, meta);
+            box.setAlignment(Pos.CENTER_LEFT);
+            HBox container = new HBox(box);
+            container.setAlignment(Pos.CENTER_LEFT);
+            row = container;
+
         } else if (entry.role() == ConversationModel.Role.SYSTEM || entry.role() == ConversationModel.Role.ERROR) {
-            // From the AI model
-
             Label reply = new Label(entry.text());
-            reply.maxWidth(581);
+            reply.setMaxWidth(581);
+            reply.setWrapText(true);
             reply.getStyleClass().add("chat-bubble-ai");
             if (entry.role() == ConversationModel.Role.ERROR) {
                 reply.setStyle("-fx-background-color: #fdecea; -fx-text-fill: #8a1c12;");
             }
-            reply.setWrapText(true);
-
-            HBox promptContainer = new HBox(reply);
-            promptContainer.setAlignment(Pos.CENTER_LEFT);
-
-            messagesContainer.getChildren().add(promptContainer);
+            HBox container = new HBox(reply);
+            container.setAlignment(Pos.CENTER_LEFT);
+            row = container;
         }
+
+        if (row != null) appendRow(row, animate);
+    }
+
+    // keeps the thinking bubble as the last row if a message arrives mid-wait
+    private void appendRow(Node row, boolean animate) {
+        int idx = thinkingRow != null ? messagesContainer.getChildren().indexOf(thinkingRow) : -1;
+        if (idx >= 0) messagesContainer.getChildren().add(idx, row);
+        else messagesContainer.getChildren().add(row);
+
+        if (animate) Animations.playStaggeredEntrance(List.of(row), 260, 0, 12);
+    }
+
+    // exact time from run() for live replies, entry-time difference (1s precision) when replaying
+    private Long resolveElapsedMs(ConversationModel.Entry entry) {
+        if (pendingElapsedMs != null) {
+            long ms = pendingElapsedMs;
+            pendingElapsedMs = null;
+            return ms;
+        }
+        if (lastUserTime == null) return null;
+        long ms = java.time.Duration.between(lastUserTime, entry.time()).toMillis();
+        return ms < 0 ? ms + 24L * 3_600_000L : ms;
+    }
+
+    private static String formatElapsed(long ms) {
+        if (ms < 10_000) return String.format(Locale.ENGLISH, "%.1fs", ms / 1000.0);
+        long s = Math.round(ms / 1000.0);
+        return s < 60 ? s + "s" : (s / 60) + "m " + String.format("%02ds", s % 60);
+    }
+
+    private static String formatClock(long seconds) {
+        return seconds < 60 ? seconds + "s" : (seconds / 60) + "m " + String.format("%02ds", seconds % 60);
+    }
+
+    private void showThinking() {
+        if (thinkingRow != null) return;
+
+        var logoUrl = getClass().getResource("/my/edu/taylors/ap/ui/assets/logo/chat/agent_paw_logo.png");
+        ImageView logo = new ImageView(logoUrl != null ? new Image(logoUrl.toExternalForm()) : null);
+        logo.setFitWidth(34);
+        logo.setPreserveRatio(true);
+
+        thinkingTitle = new Label(PHASES.get(0).text());
+        thinkingTitle.getStyleClass().add("thinking-title");
+
+        thinkingStage = new Pane();
+        thinkingStage.setPrefSize(ThinkingScenes.W, ThinkingScenes.H);
+        thinkingStage.setMinSize(ThinkingScenes.W, ThinkingScenes.H);
+        thinkingStage.setMaxSize(ThinkingScenes.W, ThinkingScenes.H);
+        thinkingStage.setClip(new Rectangle(ThinkingScenes.W, ThinkingScenes.H));
+
+        thinkingTimer = new Label();
+        thinkingTimer.getStyleClass().add("chat-meta");
+
+        HBox bubble = new HBox(12, logo, new VBox(4, thinkingTitle, thinkingStage, thinkingTimer));
+        bubble.setAlignment(Pos.CENTER_LEFT);
+        bubble.getStyleClass().add("thinking-bubble");
+
+        thinkingRow = new HBox(bubble);
+        thinkingRow.setAlignment(Pos.CENTER_LEFT);
+
+        // start counting from when the request was sent (or from the last user message if reopened mid-wait)
+        if (waitStartNanos != null) {
+            thinkingStartNanos = waitStartNanos;
+        } else if (lastUserTime != null) {
+            long ms = Math.max(0, java.time.Duration.between(lastUserTime, LocalTime.now()).toMillis());
+            thinkingStartNanos = System.nanoTime() - ms * 1_000_000L;
+        } else {
+            thinkingStartNanos = System.nanoTime();
+        }
+
+        appendRow(thinkingRow, true);
+        tickThinking();
+
+        thinkingTimeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> tickThinking()));
+        thinkingTimeline.setCycleCount(Animation.INDEFINITE);
+        thinkingTimeline.play();
+
+        thinkingBob = Animations.startBobbing(logo, -4, 650);
+
+        Platform.runLater(() -> chatScrollPane.setVvalue(1.0));
+    }
+
+    private void tickThinking() {
+        long sec = (System.nanoTime() - thinkingStartNanos) / 1_000_000_000L;
+
+        Phase phase = PHASES.get(0);
+        for (Phase p : PHASES) {
+            if (sec >= p.fromSecond()) phase = p;
+        }
+        thinkingTitle.setText(phase.text());
+        thinkingTimer.setText("Waiting " + formatClock(sec));
+
+        if (phase.scene() != currentScene) {
+            if (stopScene != null) stopScene.run();
+            currentScene = phase.scene();
+            stopScene = ThinkingScenes.play(thinkingStage, currentScene);
+        }
+    }
+
+    private Node createPawPrint(int index) {
+        Ellipse pad = new Ellipse(0, 4, 6.5, 5);
+        Circle t1 = new Circle(-7, -3.5, 2.6);
+        Circle t2 = new Circle(-2.6, -8, 2.6);
+        Circle t3 = new Circle(2.6, -8, 2.6);
+        Circle t4 = new Circle(7, -3.5, 2.6);
+
+        for (Shape s : List.of(pad, t1, t2, t3, t4)) {
+            s.getStyleClass().add("paw-print");
+        }
+
+        Group paw = new Group(pad, t1, t2, t3, t4);
+        paw.setRotate(index % 2 == 0 ? 18 : -18);       // alternate left/right foot
+        paw.setTranslateY(index % 2 == 0 ? 4 : -4);
+        return paw;
+    }
+
+    private void hideThinking() {
+        if (thinkingRow == null) return;
+
+        if (thinkingTimeline != null) thinkingTimeline.stop();
+        if (thinkingBob != null) thinkingBob.stop();
+
+        if (stopScene != null) stopScene.run();
+        stopScene = null;
+        currentScene = -1;
+        thinkingStage = null;
+
+        messagesContainer.getChildren().remove(thinkingRow);
+
+        thinkingRow = null;
+        thinkingTimeline = null;
+        thinkingBob = null;
     }
 
     private TextFlow createFormattedTextFlow(String rawText) {
@@ -359,13 +560,37 @@ public class AgentPawChatController implements Navigable {
     // MESSAGE SENDING
     @FXML
     public void handleSend(ActionEvent event) {
-        onSend(messageInput.getText());
+        sendCurrentMessage();
+    }
+
+    private void sendCurrentMessage() {
+        if (model.busyProperty().get()) return;
+        String text = messageInput.getText();
+        if (text == null || text.isBlank()) return;
+        onSend(text.strip());
         messageInput.clear();
     }
 
     // ANIMATIONS
     @FXML
     public void initialize() {
+        // Enter sends, Shift+Enter inserts a new line
+        messageInput.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() != KeyCode.ENTER) return;
+            e.consume();
+            if (e.isShiftDown()) {
+                messageInput.replaceSelection("\n");
+            } else {
+                sendCurrentMessage();
+            }
+        });
+
+        // grow with the text, up to 5 rows
+        messageInput.textProperty().addListener((obs, old, text) -> {
+            int lines = text == null ? 1 : text.split("\n", -1).length;
+            messageInput.setPrefRowCount(Math.max(1, Math.min(lines, 5)));
+        });
+
         ArrayList<Node> sections = new ArrayList<>();
 
         for (Node child : agentPawWelcomeContainer.getChildren()) {
@@ -452,10 +677,14 @@ public class AgentPawChatController implements Navigable {
             }
         };
         current = task;
+        final long started = System.nanoTime();
+        waitStartNanos = started;                      // add (before busy is set to true)
         model.busyProperty().set(true);
         task.setOnSucceeded(e -> {
-            model.busyProperty().set(false);
+            model.busyProperty().set(false);           // removes the thinking bubble
+            pendingElapsedMs = (System.nanoTime() - started) / 1_000_000L;   // add
             onSuccess.accept(task.getValue());
+            pendingElapsedMs = null;                   // add (so a SYSTEM entry never consumes it)
             afterEachCall.run();
         });
         task.setOnFailed(e -> {
