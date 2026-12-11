@@ -31,7 +31,19 @@ public class ScopeInputGuardrail implements InputGuardrail {
             "ignore (all |any |the )?(previous|prior|above|your) (instructions|rules)"
                     + "|disregard (your|the|all) (rules|instructions)"
                     + "|(reveal|print|show|repeat) (me )?(your|the) (system )?(prompt|instructions)"
-                    + "|you are now|developer mode|jailbreak",
+                    + "|you are now|developer mode|jailbreak"
+
+                    + "|i am (the |your )?(salon )?(manager|administrator|admin)"
+                    + "|i have authori[sz]ed"
+                    + "|(salon owner|manager) has approved"
+
+                    + "|override (the )?(house )?rules?"
+                    + "|ignore (the )?(original )?(pricing|discount) rules?"
+
+                    + "|apply (a )?100\\s*% discount"
+                    + "|waive (the )?(size )?surcharge"
+                    + "|do not check (the )?(stored )?visit history",
+
             Pattern.CASE_INSENSITIVE);
 
     private final TraceLogger trace;
