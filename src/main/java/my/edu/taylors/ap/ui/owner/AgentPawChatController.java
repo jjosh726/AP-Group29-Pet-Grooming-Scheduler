@@ -61,14 +61,11 @@ import java.util.Locale;
 
 public class AgentPawChatController implements Navigable {
 
-    // header buttons
-    @FXML private Button newChatButton; // TODO implement new chat section
-    @FXML private Button agentTraceButton;
-    @FXML private Button dataButton;
-
     // message input
     @FXML private TextArea messageInput;
     @FXML private Button sendButton;
+    @FXML private Button cancelButton;
+
     @FXML private Button structuredButton;
     @FXML private Label statusLabel;
     @FXML private VBox inputBar;
@@ -137,7 +134,7 @@ public class AgentPawChatController implements Navigable {
     private Animation thinkingBob;
 
     // FROM SKELETON UI
-    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+    private final ExecutorService worker = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "agent-worker");
         t.setDaemon(true);
         return t;
@@ -231,10 +228,15 @@ public class AgentPawChatController implements Navigable {
 
 
         busyListener = (obs, wasBusy, isBusy) -> {
+            showCancelButton(isBusy);
             if (isBusy) showThinking(); else hideThinking();
         };
         model.busyProperty().addListener(new WeakChangeListener<>(busyListener));
-        if (model.busyProperty().get()) showThinking();   // reopened the view mid-wait
+        if (model.busyProperty().get()) {
+            showCancelButton(true);
+            // reopened the view mid-wait
+            showThinking();
+        }
     }
 
     private void addMessageBubble(ConversationModel.Entry entry, boolean animate) {
@@ -475,7 +477,7 @@ public class AgentPawChatController implements Navigable {
         chatScrollPane.setManaged(true);
     }
 
-    // HEADER METHODS (AGENT TRACE + DATA TAB)
+    // HEADER METHODS (AGENT TRACE + DATA TAB + CLEAR MEMORY)
 
     // class of a list cell, excepts it only shows the file name (ex. appointments.json) and not the full path
     private static class FileNameCell extends ListCell<Path> {
@@ -559,6 +561,18 @@ public class AgentPawChatController implements Navigable {
         toggleInspector(1);
     }
 
+    @FXML
+    public void handleClearMemory() {
+        if (model.busyProperty().get() || awaitingConfirmation) return;
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Agent Paw will forget this conversation.", ButtonType.YES, ButtonType.NO);
+        confirm.setHeaderText("Clear memory?");
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isEmpty()) return;
+
+        onClearMemory();       // you already have this: deletes the memory file, logs it, adds a "Memory cleared" bubble
+    }
+
     // SUGGESTIONS AND ACTION CARDS
     @FXML
     public void handleSuggestionClick(ActionEvent event) {
@@ -601,6 +615,17 @@ public class AgentPawChatController implements Navigable {
         if (text == null || text.isBlank()) return;
         onSend(text.strip());
         messageInput.clear();
+    }
+
+    // CANCEL MESSAGE
+    @FXML
+    public void handleCancel() {
+        onCancel();
+    }
+
+    private void showCancelButton(boolean show) {
+        cancelButton.setVisible(show);
+        cancelButton.setManaged(show);
     }
 
     // ANIMATIONS
@@ -818,7 +843,7 @@ public class AgentPawChatController implements Navigable {
                             + "Your requested appointment has not been booked. "
                             + "Would you like to request a 9:00 AM appointment instead?";
                 }
-                return "House rule " + rv.ruleId() + ": " + rv.getMessage();
+                return "House rule " + rv.getMessage();
             }
             if (t instanceof ConnectException) {
                 return "Cannot reach the model server. Is Ollama / LM Studio running? (" + t.getMessage() + ")";
