@@ -11,15 +11,18 @@ import my.edu.taylors.ap.config.Scenario;
 import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
 import my.edu.taylors.ap.guardrail.ScopeInputGuardrail;
-import my.edu.taylors.ap.scenario.common.RuleViolationException;
-import my.edu.taylors.ap.scenario.common.ScenarioModule;
-import my.edu.taylors.ap.scenario.common.StructuredResult;
+import my.edu.taylors.ap.scenario.common.*;
 import my.edu.taylors.ap.trace.TraceLogger;
+import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.*;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -31,9 +34,10 @@ public class MyScenarioModule implements ScenarioModule {
     interface AppointmentExtractor {
         @UserMessage("""
                 Today is {{today}}. Known breeds: {{breeds}}.
+                Services (code = name): {{services}}
                 Extract the grooming appointment request from:
                 {{text}}""")
-        AppointmentRequest extract(@V("text") String text, @V("today") String today, @V("breeds") String breeds);
+        AppointmentRequest extract(@V("text") String text, @V("today") String today, @V("breeds") String breeds, @V("services") String services);
     }
 
     private final GroupProfile profile;
@@ -50,6 +54,7 @@ public class MyScenarioModule implements ScenarioModule {
 
     private final AppointmentExtractor extractor;
     private final String breedList;
+    private final String serviceList;
     private final JsonStore<Appointment> appointments;
     private final JsonStore<Pet> pets;
     private final JsonStore<Owner> owners;
@@ -73,6 +78,7 @@ public class MyScenarioModule implements ScenarioModule {
         this.model = model;
 
         this.breedList = breeds.stream().map(Breed::breed).collect(Collectors.joining(","));
+        this.serviceList = services().stream().map(s -> s.code() + " = " + s.name()).collect(Collectors.joining(","));
 
         this.dataDir = dataDir;
         this.runtimeDir = runtimeDir;
@@ -106,9 +112,6 @@ public class MyScenarioModule implements ScenarioModule {
         this.extractor = AiServices.builder(AppointmentExtractor.class).chatModel(model).build();
 
         this.myTools = new MyGroomingTools(myService, pets, appointments, owners);
-
-        // TODO [B3] create your structured-output extractor:
-        //           AiServices.builder(YourExtractor.class).chatModel(model).build();
     }
 
     @Override
@@ -137,7 +140,7 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public String structuredActionLabel() {
-        return "Extract request";      // TODO [B3] e.g. "Extract order", "Check booking"
+        return "Create Grooming Appointment";
     }
 
     @Override
@@ -147,7 +150,6 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public List<Path> dataFiles() {
-        // TODO [B6] list your runtime files first, then the read-only data files
         return List.of(
                 runtimeDir.resolve("appointments.json"),
                 runtimeDir.resolve("owners.json"),
@@ -156,16 +158,118 @@ public class MyScenarioModule implements ScenarioModule {
                 dataDir.resolve("services.json"),
                 dataDir.resolve("groomers.json")
         );
-//        return List.of(dataDir);
     }
 
     @Override
     public StructuredResult runStructured(String userId, String userText) throws RuleViolationException {
-        // TODO [B3] 1. call your extractor AI Service -> POJO
-        //           2. trace.log("structured", Map.of("pojo", String.valueOf(pojo)))
-        //           3. validate the POJO with your service (house rules) - throw RuleViolationException subclasses
-        //           4. return new StructuredResult(summary, () -> yourTools.commitSomething(...))
-        throw new RuleViolationException("TODO", "Structured output is not implemented yet (Part B, task B3).");
+        // create the appointment request object by calling extract and passing in the
+        // userText, the time now with the timezone from clock and the breedlist
+        AppointmentRequest req = extractor.extract(userText, LocalDate.now(clock).toString(), breedList, serviceList);
+
+        // log it in the trace and pass in the request object
+        trace.log("structured", Map.of("pojo", String.valueOf(req)));
+
+        // mark any values as ambiguous (aka the user prompt didnt include it)
+        List<String> missingAppointmentParams = new ArrayList<>();
+        if (req.petNameOrId() == null) missingAppointmentParams.add("which pet");
+        if (req.serviceCode() == null) missingAppointmentParams.add("which service");
+        if (req.date() == null) missingAppointmentParams.add("what date");
+        if (req.startTime() == null) missingAppointmentParams.add("when to start");
+
+        // if there are missing parameters, throw ruleViolationException which will be interpreted by the ai
+        if (!missingAppointmentParams.isEmpty()) {
+            throw new RuleViolationException("NEED_INFO", "I still need" + String.join(", ", missingAppointmentParams) + ".");
+        }
+
+        try {
+            // check against house rules
+
+            // check if pet exists
+            Pet pet = myService.findOwnPet(userId, req.petNameOrId(), pets.findAll());
+
+            // match the service code to the fully written name
+            String code = null;
+            for (GroomService s : myService.services()) {
+                if (s.code().equalsIgnoreCase(req.serviceCode().trim())
+                        || s.name().equalsIgnoreCase(req.serviceCode().trim())) {
+                    code = s.code();
+                }
+            }
+            if (code == null) throw new GroomServiceNotFoundException(req.serviceCode());
+
+            /*
+            *   P1 (check duration)
+            *   P2 (calculate surcharge)
+            *   P3 (calculate discount on first visit)
+            * */
+            Estimate est = myService.estimate(pet.breed(), req.serviceCode(), pet.visits() == 0);
+
+            LocalDate date = resolveDate(req);
+            if (date == null) missingAppointmentParams.add("the date");
+
+            // reject dates in the past
+            if (date.isBefore(LocalDate.now(clock)))
+                throw new RuleViolationException("DATE", "That date has already passed. Please give a future date.");
+
+            LocalTime time = DateTimes.parseTime(req.startTime());
+
+            // check if groomer available, XL pets
+            Groomer groomer = myService.assignGroomer(est.size(), date, time, est.minutes(), appointments.findAll());
+
+            LocalTime end = time.plusMinutes(est.minutes());
+
+            // create the summary
+            String summary = "Pet: " + pet.name() + " (" + pet.petId() + ")\n"
+                    + "Service: " + est.serviceCode() + "\n"
+                    + "Date: " + date.getDayOfWeek() + ", " + date + "\n"
+                    + "Time: " + time + " - " + end + " (" + est.minutes() + " min)\n"
+                    + "Groomer: " + groomer.name() + "\n"
+                    + "\n"
+                    + "Base price: " + Money.rm(est.basePriceSen()) + "\n"
+                    + "Size surcharge (" + est.size() + "): " + Money.rm(est.surchargeSen()) + "\n"
+                    + "First-visit discount: -" + Money.rm(est.discountSen()) + "\n"
+                    + "Total: " + Money.rm(est.totalSen());
+
+            // return the new structured result, that calls book appointment from tools
+            return new StructuredResult(
+                    summary,
+                    () -> myTools.bookAppointment(userId, pet.petId(), est.serviceCode(), date.toString(), time.toString())
+            );
+
+        } catch (DataAccessException e) {
+            throw new RuleViolationException("DATA", "Could not read data: " + e.getMessage());
+        }
+    }
+
+    private LocalDate resolveDate(AppointmentRequest req) throws RuleViolationException {
+        LocalDate today = LocalDate.now(clock);
+
+        if ("TODAY".equalsIgnoreCase(req.relativeDay()))    return today;
+        if ("TOMORROW".equalsIgnoreCase(req.relativeDay())) return today.plusDays(1);
+
+        if (req.weekday() != null) {
+            try {
+                DayOfWeek dow = DayOfWeek.valueOf(req.weekday().trim().toUpperCase());
+                // get the correct timing by looping through the current weekday and adding until it reaches the intended day
+                // so for example if the users prompt asks for "next thursday"
+                // it will keep adding the dates until it reaches the correct date
+
+                // start from tomorrow
+                LocalDate day = today.plusDays(1);
+                while (day.getDayOfWeek() != dow) {
+                    // keep stepping forward until the weekday matches
+                    day = day.plusDays(1);
+                }
+                return day;
+            } catch (IllegalArgumentException e) {
+                //  model gave something that isn't a weekday, so treat as missing
+                return null;
+            }
+        }
+
+        if (req.date() != null) return DateTimes.parseDate(req.date());
+
+        return null;
     }
 
     // to be called by controllers to obtain stores/data
