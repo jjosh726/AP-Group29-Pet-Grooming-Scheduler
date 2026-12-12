@@ -19,6 +19,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import my.edu.taylors.ap.AgentRuntime;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.scenario.common.StructuredResult;
 import my.edu.taylors.ap.ui.ConversationModel;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
@@ -68,6 +69,9 @@ public class AgentPawChatController implements Navigable {
     // message input
     @FXML private TextArea messageInput;
     @FXML private Button sendButton;
+    @FXML private Button structuredButton;
+    @FXML private Label statusLabel;
+    @FXML private VBox inputBar;
 
     // for UI changes and animations
     @FXML private VBox welcomeContainer;
@@ -84,6 +88,27 @@ public class AgentPawChatController implements Navigable {
     @FXML private TextArea dataTextArea;
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("h:mma", Locale.ENGLISH);
+
+    // whether the structured result is waiting for confirmation
+    private boolean awaitingConfirmation = false;
+
+    @FXML
+    public void handleStructured() {
+        if (model.busyProperty().get()) return;
+        String text = messageInput.getText();
+        if (text == null || text.isBlank()) return;
+
+        // calls runtime.module().runStructured(...)
+        onStructured(text.strip());
+        messageInput.clear();
+    }
+
+    // locks or unlocks everything the user could type or click at the bottom
+    private void setAwaitingConfirmation(boolean waiting) {
+        awaitingConfirmation = waiting;
+        inputBar.setDisable(waiting);
+        statusLabel.setText(waiting ? "Confirm or cancel the booking above to keep chatting." : "");
+    }
 
     private record Phase(int fromSecond, String text, int scene) { }
     private static final List<Phase> PHASES = List.of(
@@ -199,6 +224,11 @@ public class AgentPawChatController implements Navigable {
 
         // at the end of setNavigator (after afterEachCall is set)
         sendButton.disableProperty().bind(model.busyProperty());
+
+        // structured result button text comes from MyScenarioModule
+        structuredButton.setText(runtime.module().structuredActionLabel());
+        structuredButton.disableProperty().bind(model.busyProperty());
+
 
         busyListener = (obs, wasBusy, isBusy) -> {
             if (isBusy) showThinking(); else hideThinking();
@@ -560,6 +590,8 @@ public class AgentPawChatController implements Navigable {
     // MESSAGE SENDING
     @FXML
     public void handleSend(ActionEvent event) {
+        // if the confirmation is still needed from the structured result (appointment extractor), users shouldnt be able to send
+        if (awaitingConfirmation) return;
         sendCurrentMessage();
     }
 
@@ -635,23 +667,74 @@ public class AgentPawChatController implements Navigable {
      * show it, and commit it only if the USER confirms.
      */
     public void onStructured(String text) {
-        if (text == null || text.isBlank() || model.busyProperty().get()) {
+        // wait for confirmation first if a structured output already is awaiting confirmation
+        if (text == null || text.isBlank() || model.busyProperty().get() || awaitingConfirmation) {
             return;
         }
         String user = model.userIdProperty().get().trim();
         model.add(ConversationModel.Role.USER, "[" + runtime.module().structuredActionLabel() + "] " + text);
+
         run(() -> runtime.module().runStructured(user, text), result -> {
-            model.add(ConversationModel.Role.SYSTEM, result.summary());
             if (result.committable()) {
-                boolean yes = confirmer.test(result.summary());
-                runtime.trace().log("structured.confirm", Map.of("user", user, "confirmed", yes));
-                if (yes) {
-                    run(result.commit(), done -> model.add(ConversationModel.Role.SYSTEM, done));
-                } else {
-                    model.add(ConversationModel.Role.SYSTEM, "Not committed.");
-                }
+                // logging the trace happens only if they click confirm on the confirmation card
+                showConfirmCard(user, result);
+            } else {
+                // in case the user gives an ambiguous prompt to try to extract from: ex. "I still need: ..."
+                model.add(ConversationModel.Role.SYSTEM, result.summary());
             }
         });
+    }
+
+    // confirmation card for structured output
+    private void showConfirmCard(String user, StructuredResult result) {
+        Label title = new Label("Please confirm your booking!");
+        title.getStyleClass().add("section-title");
+
+        Label body = new Label(result.summary());
+        body.setWrapText(true);
+        body.setMaxWidth(420);
+        body.setTextAlignment(javafx.scene.text.TextAlignment.LEFT);
+        body.getStyleClass().add("body-text");
+
+        Button reject = new Button("Cancel");
+        reject.getStyleClass().add("btn-secondary");
+        Button confirm = new Button("Confirm");
+        confirm.getStyleClass().add("btn-primary");
+
+        HBox buttons = new HBox(10, reject, confirm);
+        buttons.setAlignment(Pos.CENTER);
+
+        VBox card = new VBox(12, title, body, buttons);
+        card.setAlignment(Pos.CENTER);
+        card.setMaxWidth(460);
+        card.getStyleClass().add("confirm-card");
+
+        HBox row = new HBox(card);
+        row.setAlignment(Pos.CENTER);
+
+        confirm.setOnAction(e -> resolveConfirmation(row, user, result, true));
+        reject.setOnAction(e -> resolveConfirmation(row, user, result, false));
+
+        setAwaitingConfirmation(true);
+        appendRow(row, true);
+
+        // scroll chat to the bottom
+        Platform.runLater(() -> chatScrollPane.setVvalue(1.0));
+    }
+
+    private void resolveConfirmation(Node row, String user, StructuredResult result, boolean yes) {
+        // removing it also stops double clicks
+        messagesContainer.getChildren().remove(row);
+        setAwaitingConfirmation(false);
+
+        // commit to trace on confirmation
+        runtime.trace().log("structured.confirm", Map.of("user", user, "confirmed", yes));
+
+        if (yes) {
+            run(result.commit(), done -> model.add(ConversationModel.Role.SYSTEM, done));
+        } else {
+            model.add(ConversationModel.Role.SYSTEM, "Not committed.");
+        }
     }
 
     /** Forget the current user's conversation (deletes runtime/memory/<user>.json). */

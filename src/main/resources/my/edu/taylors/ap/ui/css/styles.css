@@ -490,6 +490,16 @@
     -fx-font-size: 13px;
     -fx-text-fill: -pg-navy;
 }
+
+.confirm-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 16;
+    -fx-padding: 18 22 18 22;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 14, 0.1, 0, 3);
+}
+
 .action-card-text { -fx-font-size: 13px; -fx-text-fill: -pg-navy; }
 
 .button.action-card {
