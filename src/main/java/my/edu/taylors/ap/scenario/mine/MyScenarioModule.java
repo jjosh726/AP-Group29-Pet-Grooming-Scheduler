@@ -14,6 +14,7 @@ import my.edu.taylors.ap.guardrail.ScopeInputGuardrail;
 import my.edu.taylors.ap.scenario.common.*;
 import my.edu.taylors.ap.trace.TraceLogger;
 import my.edu.taylors.ap.scenario.mine.MyGroomingExceptions.*;
+import my.edu.taylors.ap.guardrail.RegistrationConfirmationGuardrail;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -128,14 +129,15 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public List<InputGuardrail> inputGuardrails() {
-        // TODO [B4] add further input guardrails from your threat model (Part A, A5)
         return List.of(new ScopeInputGuardrail(trace));
     }
 
     @Override
     public List<OutputGuardrail> outputGuardrails() {
-        // TODO [B4] replace with your guardrail for the fifth house rule
-        return List.of(new MyOutputGuardrail(trace));
+        return List.of(
+                new MyOutputGuardrail(trace),
+                new RegistrationConfirmationGuardrail(trace)
+        );
     }
 
     @Override

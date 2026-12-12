@@ -12,6 +12,7 @@ import my.edu.taylors.ap.config.HouseRules;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.trace.TraceLogger;
+import my.edu.taylors.ap.guardrail.RegistrationEvidence;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -59,10 +60,23 @@ public final class AssistantFactory {
                 .beforeToolExecution(before -> trace.log("tool.call", Map.of(
                         "tool", before.request().name(),
                         "args", String.valueOf(before.request().arguments()))))
-                .afterToolExecution(done -> trace.log("tool.result", Map.of(
-                        "tool", done.request().name(),
-                        "failed", done.hasFailed(),
-                        "result", clip(done.result()))))
+
+                .afterToolExecution(done -> {
+                    trace.log("tool.result", Map.of(
+                            "tool", done.request().name(),
+                            "failed", done.hasFailed(),
+                            "result", clip(done.result())));
+
+                    if ("registerPet".equals(done.request().name())
+                            && !done.hasFailed()
+                            && done.result() != null
+                            && done.result().matches(
+                            "(?s)^Pet .+ has\\s+been successfully registered with ID PET-\\d+\\.$")) {
+
+                        RegistrationEvidence.record(done.result());
+                    }
+                })
+
                 .toolExecutionErrorHandler((error, ctx) -> {
                     Map<String, Object> d = new LinkedHashMap<>();
                     d.put("tool", ctx.toolExecutionRequest().name());
@@ -90,7 +104,17 @@ public final class AssistantFactory {
         if (extraTools != null) {
             builder.toolProvider(extraTools);
         }
-        return builder.build();
+        ScenarioAssistant assistant = builder.build();
+
+        return (userId, message) -> {
+            RegistrationEvidence.begin();
+
+            try {
+                return assistant.chat(userId, message);
+            } finally {
+                RegistrationEvidence.clear();
+            }
+        };
     }
 
     static String systemMessage(GroupProfile profile, Clock clock) {
