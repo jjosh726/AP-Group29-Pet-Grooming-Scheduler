@@ -180,7 +180,7 @@ public class MyScenarioModule implements ScenarioModule {
 
         // if there are missing parameters, throw ruleViolationException which will be interpreted by the ai
         if (!missingAppointmentParams.isEmpty()) {
-            throw new RuleViolationException("NEED_INFO", "I still need" + String.join(", ", missingAppointmentParams) + ".");
+            throw new RuleViolationException("NEED_INFO", "I still need " + String.join(", ", missingAppointmentParams) + ".");
         }
 
         try {
