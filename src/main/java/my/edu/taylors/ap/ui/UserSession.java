@@ -40,6 +40,9 @@ public class UserSession {
     // SETTER METHODS for setting the current owner and logging out (removing current owner)
     public void setCurrentOwner(Owner owner) {
         this.currentOwner = owner;
+        if (owner != null) {
+            model.userIdProperty().set(owner.ownerId());
+        }
     }
 
     public Groomer getCurrentGroomer() {
