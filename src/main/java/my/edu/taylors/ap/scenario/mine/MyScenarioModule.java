@@ -171,19 +171,23 @@ public class MyScenarioModule implements ScenarioModule {
         // log it in the trace and pass in the request object
         trace.log("structured", Map.of("pojo", String.valueOf(req)));
 
-        // mark any values as ambiguous (aka the user prompt didnt include it)
-        List<String> missingAppointmentParams = new ArrayList<>();
-        if (req.petNameOrId() == null) missingAppointmentParams.add("which pet");
-        if (req.serviceCode() == null) missingAppointmentParams.add("which service");
-        if (req.date() == null) missingAppointmentParams.add("what date");
-        if (req.startTime() == null) missingAppointmentParams.add("when to start");
-
-        // if there are missing parameters, throw ruleViolationException which will be interpreted by the ai
-        if (!missingAppointmentParams.isEmpty()) {
-            throw new RuleViolationException("NEED_INFO", "I still need " + String.join(", ", missingAppointmentParams) + ".");
-        }
-
         try {
+
+            // mark any values as ambiguous (aka the user prompt didnt include it)
+            List<String> missingAppointmentParams = new ArrayList<>();
+            if (req.petNameOrId() == null) missingAppointmentParams.add("which pet");
+            if (req.serviceCode() == null) missingAppointmentParams.add("which service");
+
+            LocalDate date = resolveDate(req);
+            if (date == null) missingAppointmentParams.add("the date");
+            if (req.startTime() == null) missingAppointmentParams.add("when to start");
+
+            // if there are missing parameters, throw ruleViolationException which will be interpreted by the ai
+            if (!missingAppointmentParams.isEmpty()) {
+                throw new RuleViolationException("NEED_INFO", "I still need " + String.join(", ", missingAppointmentParams) + ".");
+            }
+
+
             // check against house rules
 
             // check if pet exists
@@ -206,8 +210,6 @@ public class MyScenarioModule implements ScenarioModule {
             * */
             Estimate est = myService.estimate(pet.breed(), req.serviceCode(), pet.visits() == 0);
 
-            LocalDate date = resolveDate(req);
-            if (date == null) missingAppointmentParams.add("the date");
 
             // reject dates in the past
             if (date.isBefore(LocalDate.now(clock)))

@@ -12,6 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import my.edu.taylors.ap.AgentRuntime;
 import my.edu.taylors.ap.ui.util.Animations;
+import my.edu.taylors.ap.ui.util.BackgroundBlobs;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -58,6 +59,7 @@ public class MainLayoutController implements Navigable {
 
     private Role currentRole = Role.OWNER;
     private Runnable onLogout = () -> { };
+    private final BackgroundBlobs blobs = new BackgroundBlobs();
 
     // to pass into the views in the centre areas
     private Navigator navigator;
@@ -70,6 +72,7 @@ public class MainLayoutController implements Navigable {
     @FXML
     private void initialize() {
         setRole(currentRole);
+        blobs.attachTo(rootPane);
     }
 
     public void playSidebarEntrance() {
@@ -160,6 +163,9 @@ public class MainLayoutController implements Navigable {
         rootPane.getStyleClass().removeAll(OWNER_THEME, GROOMER_THEME);
         rootPane.getStyleClass().add(owner ? OWNER_THEME : GROOMER_THEME);
 
+        // recolour the animated background blobs to match
+        blobs.setGroomerTheme(!owner);
+
         // set visible and set managed for the navigation bar for either only the groomer or only the owner
         showOnly(ownerNav, owner);
         showOnly(groomerNav, !owner);
@@ -208,6 +214,10 @@ public class MainLayoutController implements Navigable {
         if (!(target instanceof String fxmlPath)) return;
 
         setActiveButton(clicked);
+
+        Animations.clickBounce(clicked);
+        Animations.iconWiggle(clicked.getGraphic());
+
         loadView(fxmlPath);
     }
 
