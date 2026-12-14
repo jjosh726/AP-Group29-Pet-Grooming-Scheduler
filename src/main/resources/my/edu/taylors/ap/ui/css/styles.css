@@ -36,24 +36,33 @@
 .app-root {
     -fx-background-color: white;
 }
+
 .app-root.owner-theme {
-    -fx-background-color: linear-gradient(to bottom right, #e9e4fc 0%, #c9d0fb 45%, #fbd3ec 100%);
-}
-.app-root.groomer-theme {
-    -fx-background-color: linear-gradient(to bottom right, #fdf1c0 0%, #fae3b9 50%, #f6bdb0 100%);
+    -fx-background-color:
+            linear-gradient(to bottom right, #e6e2fb 0%, #cdd3fb 50%, #f4d6ef 100%),
+            radial-gradient(center 10% 0%,    radius 45%, rgba(238, 233, 252, 0.60) 0%, rgba(238, 233, 252, 0) 100%),
+            radial-gradient(center 0% 55%,    radius 42%, rgba(150, 168, 250, 0.60) 0%, rgba(150, 168, 250, 0) 100%),
+            radial-gradient(center 100% 5%,   radius 45%, rgba(246, 202, 240, 0.65) 0%, rgba(246, 202, 240, 0) 100%),
+            radial-gradient(center 100% 60%,  radius 40%, rgba(196, 188, 250, 0.55) 0%, rgba(196, 188, 250, 0) 100%),
+            radial-gradient(center 8% 100%,   radius 42%, rgba(251, 190, 226, 0.90) 0%, rgba(251, 190, 226, 0) 100%),
+            radial-gradient(center 95% 100%,  radius 40%, rgba(236, 196, 244, 0.70) 0%, rgba(236, 196, 244, 0) 100%);
 }
 
-/* sidebar */
-.owner-sidebar,
-.customer-sidebar {   /* customer-sidebar is the same as owner-sidebar */
-    -fx-background-color: linear-gradient(to bottom,
-    #e9e4fc 0%, #bcc4fb 45%, #c4bcf8 70%, #fbcbe9 100%);
-    -fx-padding: 27 18 20 18;
-    -fx-spacing: 24;
+.app-root.groomer-theme {
+    -fx-background-color:
+            linear-gradient(to bottom right, #fdf1c0 0%, #fae3b9 50%, #f6bdb0 100%),
+            radial-gradient(center 10% 0%,    radius 45%, rgba(253, 240, 205, 0.60) 0%, rgba(253, 240, 205, 0) 100%),
+            radial-gradient(center 0% 55%,    radius 42%, rgba(250, 214, 160, 0.60) 0%, rgba(250, 214, 160, 0) 100%),
+            radial-gradient(center 100% 5%,   radius 45%, rgba(252, 226, 190, 0.65) 0%, rgba(252, 226, 190, 0) 100%),
+            radial-gradient(center 100% 60%,  radius 40%, rgba(247, 196, 176, 0.55) 0%, rgba(247, 196, 176, 0) 100%),
+            radial-gradient(center 8% 100%,   radius 42%, rgba(246, 176, 166, 0.85) 0%, rgba(246, 176, 166, 0) 100%),
+            radial-gradient(center 95% 100%,  radius 40%, rgba(245, 190, 170, 0.70) 0%, rgba(245, 190, 170, 0) 100%);
 }
+
+.owner-sidebar,
+.customer-sidebar,
 .groomer-sidebar {
-    -fx-background-color: linear-gradient(to bottom,
-    #fdf1c0 0%, #fae3b9 45%, #f8c9ae 75%, #f5b5ab 100%);
+    -fx-background-color: transparent;
     -fx-padding: 27 18 20 18;
     -fx-spacing: 24;
 }
@@ -114,7 +123,7 @@
 /* Right-hand area */
 .content-area {
     -fx-background-color: transparent;
-    -fx-padding: 20 18 20 0;
+    -fx-padding: 20 22 30 0;
 }
 
 /* Big white panel that holds each screen */
@@ -472,6 +481,68 @@
     -fx-border-width: 0;
     -fx-padding: 0;
 }
+
+.edit-drawer-header { -fx-padding: 26 28 18 28; }
+.edit-drawer-body   { -fx-padding: 22 28 8 28; }
+.edit-drawer-footer { -fx-padding: 16 28 26 28; }
+
+.edit-drawer-subtitle { -fx-font-size: 13px; -fx-text-fill: -pg-muted; }
+.edit-drawer-name     { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+
+.edit-avatar {
+    -fx-background-color: linear-gradient(to bottom right, #c9d0fb, #e4cdff);
+    -fx-background-radius: 26;
+    -fx-effect: dropshadow(gaussian, rgba(82, 106, 255, 0.25), 8, 0, 0, 2);
+}
+.edit-avatar-text { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+
+.edit-field-label { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -pg-navy; }
+
+.edit-input-box {
+    -fx-background-color: #f8f9fd;
+    -fx-background-radius: 12;
+    -fx-border-color: #dfe3f0;
+    -fx-border-radius: 12;
+    -fx-padding: 11 14 11 14;
+}
+.edit-input-box:hover { -fx-border-color: #b9c2e6; }
+.edit-input-box:focus-within {
+    -fx-background-color: white;
+    -fx-border-color: -pg-blue;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(82, 106, 255, 0.18), 8, 0, 0, 0);
+}
+.edit-input-box .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-font-size: 14px;
+    -fx-text-fill: -pg-navy;
+    -fx-prompt-text-fill: -pg-placeholder;
+}
+
+.edit-error {
+    -fx-background-color: #fdeeee;
+    -fx-background-radius: 8;
+    -fx-text-fill: -pg-danger;
+    -fx-font-size: 13px;
+    -fx-padding: 8 12 8 12;
+}
+
+.edit-cancel-button {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -pg-border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -pg-navy;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20 10 20;
+    -fx-cursor: hand;
+}
+.edit-cancel-button:hover { -fx-background-color: #f5f6fa; }
+.settings-save-button:hover { -fx-background-color: #4678b8; }
+.drawer-close-button:hover  { -fx-text-fill: -pg-danger; }
 
 /* --------------------------------------------------------------------------
    7. Agent Paw Chat

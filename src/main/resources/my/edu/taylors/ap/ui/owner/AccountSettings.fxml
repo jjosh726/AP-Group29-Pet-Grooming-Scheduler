@@ -21,7 +21,7 @@
     <!-- ============ LAYER 1: BASE PAGE ============ -->
     <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="chat-scroll">
         <VBox>
-            <VBox styleClass="main-panel" spacing="20" VBox.vgrow="ALWAYS">
+            <VBox fx:id="contentBox" styleClass="main-panel" spacing="20" VBox.vgrow="ALWAYS">
 
                 <!-- Header -->
                 <VBox spacing="2">
@@ -154,59 +154,81 @@
     <StackPane fx:id="editDrawerOverlay" visible="false" managed="false">
         <Region styleClass="drawer-backdrop" onMouseClicked="#handleCloseEditDrawer"/>
 
-        <VBox styleClass="drawer-card" spacing="18" prefWidth="420" maxWidth="420"
+        <VBox fx:id="editDrawerCard" styleClass="drawer-card" prefWidth="420" maxWidth="420"
               maxHeight="Infinity" StackPane.alignment="CENTER_RIGHT">
-            <padding>
-                <Insets top="24" right="24" bottom="24" left="24"/>
-            </padding>
 
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Label text="Edit Profile" styleClass="settings-card-title"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button text="✕" styleClass="drawer-close-button" onAction="#handleCloseEditDrawer"/>
+            <!-- Header -->
+            <VBox styleClass="edit-drawer-header" spacing="16">
+                <HBox alignment="TOP_LEFT">
+                    <VBox spacing="2">
+                        <Label text="Edit Profile" styleClass="settings-card-title"/>
+                        <Label text="Update your personal details" styleClass="edit-drawer-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="✕" styleClass="drawer-close-button" onAction="#handleCloseEditDrawer"/>
+                </HBox>
+
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <StackPane styleClass="edit-avatar" minWidth="52" minHeight="52"
+                               prefWidth="52" prefHeight="52">
+                        <Label fx:id="editAvatarInitialLabel" text="P" styleClass="edit-avatar-text"/>
+                    </StackPane>
+                    <VBox spacing="3" alignment="CENTER_LEFT">
+                        <Label fx:id="editNameHeaderLabel" text="Pet Owner" styleClass="edit-drawer-name"/>
+                        <Label fx:id="editOwnerIdLabel" text="Owner ID: OWN-01" styleClass="profile-id-badge"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <Separator styleClass="settings-divider"/>
+
+            <!-- Fields -->
+            <VBox styleClass="edit-drawer-body" spacing="18" VBox.vgrow="ALWAYS">
+
+                <VBox spacing="6">
+                    <Label text="Full Name" styleClass="edit-field-label"/>
+                    <HBox styleClass="edit-input-box" spacing="10" alignment="CENTER_LEFT">
+                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                            <Image url="@../assets/logo/appointment/person.png"/>
+                        </ImageView>
+                        <TextField fx:id="editNameField" promptText="Enter your full name"
+                                   styleClass="transparent-field" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Email Address" styleClass="edit-field-label"/>
+                    <HBox styleClass="edit-input-box" spacing="10" alignment="CENTER_LEFT">
+                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                            <Image url="@../assets/logo/auth/email_logo.png"/>
+                        </ImageView>
+                        <TextField fx:id="editEmailField" promptText="Enter your email address"
+                                   styleClass="transparent-field" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="6">
+                    <Label text="Contact Number" styleClass="edit-field-label"/>
+                    <HBox styleClass="edit-input-box" spacing="10" alignment="CENTER_LEFT">
+                        <ImageView fitWidth="18" fitHeight="18" preserveRatio="true">
+                            <Image url="@../assets/logo/auth/phone_logo.png"/>
+                        </ImageView>
+                        <TextField fx:id="editPhoneField" promptText="Enter your contact number"
+                                   styleClass="transparent-field" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+
+                <Label fx:id="errorLabel" styleClass="edit-error" wrapText="true"
+                       maxWidth="Infinity" visible="false" managed="false"/>
+            </VBox>
+
+            <!-- Footer -->
+            <HBox styleClass="edit-drawer-footer" spacing="12" alignment="CENTER_RIGHT">
+                <Button text="Cancel" styleClass="edit-cancel-button" maxWidth="Infinity"
+                        HBox.hgrow="ALWAYS" onAction="#handleCloseEditDrawer"/>
+                <Button text="Save Changes" styleClass="settings-save-button" maxWidth="Infinity"
+                        HBox.hgrow="ALWAYS" onAction="#handleSaveProfile"/>
             </HBox>
-
-            <VBox spacing="6">
-                <Label text="Full Name" styleClass="info-row-label"/>
-                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
-                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
-                        <Image url="@../assets/logo/auth/name_logo.png"/>
-                    </ImageView>
-                    <TextField fx:id="editNameField" promptText="Enter your full name"
-                               HBox.hgrow="ALWAYS"/>
-                </HBox>
-            </VBox>
-
-            <VBox spacing="6">
-                <Label text="Email Address" styleClass="info-row-label"/>
-                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
-                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
-                        <Image url="@../assets/logo/auth/email_logo.png"/>
-                    </ImageView>
-                    <TextField fx:id="editEmailField" promptText="Enter your email address"
-                               HBox.hgrow="ALWAYS"/>
-                </HBox>
-            </VBox>
-
-            <VBox spacing="6">
-                <Label text="Contact Number" styleClass="info-row-label"/>
-                <HBox styleClass="input-box" spacing="10" alignment="CENTER_LEFT">
-                    <ImageView fitWidth="20" fitHeight="20" preserveRatio="true">
-                        <Image url="@../assets/logo/auth/phone_logo.png"/>
-                    </ImageView>
-                    <TextField fx:id="editPhoneField" promptText="Enter your contact number"
-                               HBox.hgrow="ALWAYS"/>
-                </HBox>
-            </VBox>
-
-            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"
-                   visible="false" managed="false"/>
-
-            <Region VBox.vgrow="ALWAYS"/>
-
-            <Button text="Save Changes" styleClass="settings-save-button" maxWidth="Infinity"
-                    onAction="#handleSaveProfile"/>
         </VBox>
     </StackPane>
-
 </StackPane>
