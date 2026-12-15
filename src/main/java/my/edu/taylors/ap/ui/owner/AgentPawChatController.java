@@ -547,11 +547,6 @@ public class AgentPawChatController implements Navigable {
     }
 
     @FXML
-    public void handleNewChat(ActionEvent event) {
-
-    }
-
-    @FXML
     public void handleAgentTrace(ActionEvent event) {
         toggleInspector(0);
     }

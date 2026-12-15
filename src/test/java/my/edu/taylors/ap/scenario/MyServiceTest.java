@@ -8,8 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
@@ -211,5 +210,30 @@ class MyServiceTest {
         MyGroomingService service = createService();
         Groomer result = service.assignGroomer("S", LocalDate.parse("2026-11-07"), LocalTime.parse("10:00"), 15, createAppointment());
         assertEquals("Mei", result.name());
+    }
+
+    // B7.1: the extractor returned the service NAME ("Full groom") instead of the CODE ("FULL")
+    @Test void serviceCodeFromCode() {
+        assertEquals("FULL", MyScenarioModule.resolveServiceCode("FULL", createService().services()));
+    }
+
+    @Test void serviceCodeFromName() {
+        assertEquals("FULL", MyScenarioModule.resolveServiceCode("Full Groom", createService().services()));
+    }
+
+    @Test void serviceCodeIgnoresCaseAndSpaces() {
+        assertEquals("FULL", MyScenarioModule.resolveServiceCode("  full groom ", createService().services()));
+    }
+
+    @Test void serviceCodeFromNameWithSymbol() {
+        assertEquals("BATH", MyScenarioModule.resolveServiceCode("bath & blow-dry", createService().services()));
+    }
+
+    @Test void serviceCodeUnknownReturnsNull() {
+        assertNull(MyScenarioModule.resolveServiceCode("Hair dye", createService().services()));
+    }
+
+    @Test void serviceCodeNullReturnsNull() {
+        assertNull(MyScenarioModule.resolveServiceCode(null, createService().services()));
     }
 }

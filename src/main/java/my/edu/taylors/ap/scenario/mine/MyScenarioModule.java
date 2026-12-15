@@ -194,13 +194,7 @@ public class MyScenarioModule implements ScenarioModule {
             Pet pet = myService.findOwnPet(userId, req.petNameOrId(), pets.findAll());
 
             // match the service code to the fully written name
-            String code = null;
-            for (GroomService s : myService.services()) {
-                if (s.code().equalsIgnoreCase(req.serviceCode().trim())
-                        || s.name().equalsIgnoreCase(req.serviceCode().trim())) {
-                    code = s.code();
-                }
-            }
+            String code = resolveServiceCode(req.serviceCode(), myService.services());
             if (code == null) throw new GroomServiceNotFoundException(req.serviceCode());
 
             /*
@@ -243,6 +237,17 @@ public class MyScenarioModule implements ScenarioModule {
         } catch (DataAccessException e) {
             throw new RuleViolationException("DATA", "Could not read data: " + e.getMessage());
         }
+    }
+
+    public static String resolveServiceCode(String given, List<GroomService> services) {
+        if (given == null) return null;
+        String wanted = given.trim();
+        for (GroomService s : services) {
+            if (s.code().equalsIgnoreCase(wanted) || s.name().equalsIgnoreCase(wanted)) {
+                return s.code();
+            }
+        }
+        return null;
     }
 
     private LocalDate resolveDate(AppointmentRequest req) throws RuleViolationException {
