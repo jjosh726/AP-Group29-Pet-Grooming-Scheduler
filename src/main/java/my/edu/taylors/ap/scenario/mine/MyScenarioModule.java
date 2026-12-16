@@ -10,6 +10,7 @@ import my.edu.taylors.ap.config.GroupProfile;
 import my.edu.taylors.ap.config.Scenario;
 import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.guardrail.ReceiptGuardrail;
 import my.edu.taylors.ap.guardrail.ScopeInputGuardrail;
 import my.edu.taylors.ap.scenario.common.*;
 import my.edu.taylors.ap.trace.TraceLogger;
@@ -142,7 +143,8 @@ public class MyScenarioModule implements ScenarioModule {
                 new MyOutputGuardrail(trace),
                 new PricingOutputGuardrail(trace),
                 new ContentOutputGuardrail(trace),
-                new RegistrationConfirmationGuardrail(trace)
+                new RegistrationConfirmationGuardrail(trace),
+                new ReceiptGuardrail(trace)
         );
     }
 

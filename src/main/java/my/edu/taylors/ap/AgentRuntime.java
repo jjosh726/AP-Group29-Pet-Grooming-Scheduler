@@ -27,7 +27,7 @@ import java.util.Map;
  * Composition root: builds every object once, in the right order, and hands the finished
  * assistant to the UI. This is "dependency injection by hand" - what Spring would do for you.
  */
-public final class AgentRuntime implements AutoCloseable {
+public final class  AgentRuntime implements AutoCloseable {
 
     private final AppConfig config;
     private final GroupProfile profile;
@@ -78,11 +78,17 @@ public final class AgentRuntime implements AutoCloseable {
         McpSupport mcp = null;
         ToolProvider extra = null;
         if (config.mcpEnabled()) {
-            mcp = McpSupport.filesystem(runtime.resolve("exports"));
-            extra = mcp.toolProvider();
-            trace.log("mcp", Map.of("enabled", true, "tools", McpSupport.ALLOWED_TOOLS));
+            try {
+                mcp = McpSupport.filesystem(runtime.resolve("exports"));
+                extra = mcp.toolProvider();
+                trace.log("mcp", Map.of("enabled", true, "tools", McpSupport.ALLOWED_TOOLS));
+            } catch (Exception e) {
+                mcp = null;
+                extra = null;
+                trace.log("mcp", Map.of("enabled", false, "error", String.valueOf(e.getMessage())));
+            }
         }
-        ScenarioAssistant assistant = AssistantFactory.build(model, module, retriever, memory, extra, trace, profile, clock);
+        ScenarioAssistant assistant = AssistantFactory.build(model, module, retriever, memory, extra, trace, profile, clock, runtime.resolve("exports"));
         return new AgentRuntime(config, profile, trace, module, assistant, memory, mcp);
     }
 

@@ -9,6 +9,7 @@ import dev.langchain4j.service.tool.ToolProvider;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import my.edu.taylors.ap.config.GroupProfile;
 import my.edu.taylors.ap.config.HouseRules;
+import my.edu.taylors.ap.guardrail.ReceiptEvidence;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.trace.TraceLogger;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -43,8 +45,9 @@ public final class AssistantFactory {
                                           ToolProvider extraTools,      // may be null (MCP bonus)
                                           TraceLogger trace,
                                           GroupProfile profile,
-                                          Clock clock) {
-        String systemMessage = systemMessage(profile, clock);
+                                          Clock clock,
+                                          Path exportDir) {
+        String systemMessage = systemMessage(profile, clock, exportDir);
         AiServices<ScenarioAssistant> builder = AiServices.builder(ScenarioAssistant.class)
                 .chatModel(model)
                 .systemMessageProvider(memoryId -> systemMessage)
@@ -66,6 +69,19 @@ public final class AssistantFactory {
                             "tool", done.request().name(),
                             "failed", done.hasFailed(),
                             "result", clip(done.result())));
+
+                    if (extraTools != null) {
+                        if ("bookAppointment".equals(done.request().name()) && !done.hasFailed() && done.result() != null) {
+                            java.util.regex.Matcher m = java.util.regex.Pattern
+                                    .compile("Appointment (GR-\\d+) booked").matcher(done.result());
+                            if (m.find()) {
+                                ReceiptEvidence.booked(m.group(1), done.result());
+                            }
+                        }
+                        if ("write_file".equals(done.request().name()) && !done.hasFailed()) {
+                            ReceiptEvidence.written();
+                        }
+                    }
 
                     if ("registerPet".equals(done.request().name())
                             && !done.hasFailed()
@@ -108,16 +124,18 @@ public final class AssistantFactory {
 
         return (userId, message) -> {
             RegistrationEvidence.begin();
+            ReceiptEvidence.begin();
 
             try {
                 return assistant.chat(userId, message);
             } finally {
                 RegistrationEvidence.clear();
+                ReceiptEvidence.clear();
             }
         };
     }
 
-    static String systemMessage(GroupProfile profile, Clock clock) {
+    static String systemMessage(GroupProfile profile, Clock clock, Path exportDir) {
         String template;
         try (InputStream in = AssistantFactory.class.getResourceAsStream("/my/edu/taylors/ap/system-prompt.txt")) {
             if (in == null) {
@@ -136,7 +154,8 @@ public final class AssistantFactory {
                 .replace("{{today}}", LocalDate.now(clock)
                         .format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH)))
                 .replace("{{group}}", profile.groupCode())
-                .replace("{{rules}}", rules.toString().trim());
+                .replace("{{rules}}", rules.toString().trim())
+                .replace("{{exports}}", exportDir.toAbsolutePath().toString());
     }
 
     private static String clip(String s) {
