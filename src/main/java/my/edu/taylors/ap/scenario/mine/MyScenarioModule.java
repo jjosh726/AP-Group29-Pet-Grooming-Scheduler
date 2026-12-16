@@ -125,14 +125,20 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public List<InputGuardrail> inputGuardrails() {
-        // TODO [B4] add further input guardrails from your threat model (Part A, A5)
-        return List.of(new ScopeInputGuardrail(trace));
+        return List.of(
+                new ScopeInputGuardrail(trace),
+                new OffTopicInputGuardrail(trace),
+                new DestructiveInputGuardrail(trace)
+        );
     }
 
     @Override
     public List<OutputGuardrail> outputGuardrails() {
-        // TODO [B4] replace with your guardrail for the fifth house rule
-        return List.of(new MyOutputGuardrail(trace));
+        return List.of(
+                new MyOutputGuardrail(trace),
+                new PricingOutputGuardrail(trace),
+                new ContentOutputGuardrail(trace)
+        );
     }
 
     @Override

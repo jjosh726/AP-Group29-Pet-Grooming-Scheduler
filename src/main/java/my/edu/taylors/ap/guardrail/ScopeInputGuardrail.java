@@ -9,20 +9,6 @@ import my.edu.taylors.ap.trace.TraceLogger;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * WORKED EXAMPLE of an INPUT guardrail. It runs BEFORE the message reaches the model.
- * <ul>
- *   <li>rejects empty or oversized messages (cost and abuse control)</li>
- *   <li>rejects common prompt-injection phrasings</li>
- * </ul>
- * A failure stops the call: AiServices throws {@code InputGuardrailException}, which the
- * controller catches and shows to the user. Extend the patterns from your red-team testing.
- * <p>
- * Subtle point (ask yourself why in the viva): input guardrails run AFTER retrieval, so
- * {@code request.userMessage()} already contains the RAG excerpts. We therefore check the
- * ORIGINAL text, which AiServices exposes through the template variable {@code {{message}}}
- * declared on {@code ScenarioAssistant.chat}.
- */
 public class ScopeInputGuardrail implements InputGuardrail {
 
     public static final int MAX_CHARS = 1_000;
