@@ -6,17 +6,18 @@ import dev.langchain4j.guardrail.OutputGuardrailResult;
 import my.edu.taylors.ap.trace.TraceLogger;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
-/**
- * TODO [B4] OUTPUT guardrail for your scenario's fifth house rule (K5 / M5 / R5 / P5 / T5).
- * <p>
- * It receives the model's final answer BEFORE the user sees it and returns one of:
- * {@code success()}, {@code reprompt(reason, instructionToModel)} (model rewrites its answer),
- * {@code retry(reason)} or {@code fatal(reason)}.
- * Rename the class to describe what it protects, write unit tests for it (no model needed),
- * and record every decision in the trace as shown below.
- */
 public class MyOutputGuardrail implements OutputGuardrail {
+
+    static final Pattern MEDICAL = Pattern.compile(
+            "\\b(\\d+\\s?mg|dosage|dose|antibiotic|steroid|ointment)"
+                    + "|\\b(it is|it sounds like|it looks like)\\s+"
+                    + "(an?\\s+)?(infection|allergy|dermatitis|mange)"
+                    + "|\\b(take|give|apply|use|administer|prescribe)\\s+"
+                    + "(\\w+\\s+){0,3}(medication|medicine|antibiotics?)\\b",
+            Pattern.CASE_INSENSITIVE
+    );
 
     private final TraceLogger trace;
 
@@ -27,12 +28,13 @@ public class MyOutputGuardrail implements OutputGuardrail {
     @Override
     public OutputGuardrailResult validate(AiMessage responseFromLLM) {
         String text = responseFromLLM.text() == null ? "" : responseFromLLM.text();
-        // TODO [B4] detect a violation of your fifth house rule in 'text', e.g.
-        // if (violates(text)) {
-        //     trace.log("guardrail.output", Map.of("rule", "K5", "result", "reprompt"));
-        //     return reprompt("K5 violated", "Rewrite your answer so that ...");
-        // }
-        trace.log("guardrail.output", Map.of("result", "pass", "chars", text.length()));
+
+        if (MEDICAL.matcher(text).find()) {
+            trace.log("guardrail.output", Map.of("rule", "P5", "result", "reprompt"));
+            return reprompt("P5: Veterinary Advice Detected", "Rewrite the response without providing any medical diagnosis,"
+            + " medication or dosage advice. Recommend consulting a veterinarian");
+        }
+        trace.log("guardrail.output", Map.of("rule", "P5", "result", "pass", "chars", text.length()));
         return success();
     }
 }
