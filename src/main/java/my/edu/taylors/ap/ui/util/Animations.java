@@ -54,4 +54,64 @@ public class Animations {
         bob.play();
         return bob;
     }
+
+    /** Quick squish, overshoot and settle. Good for button clicks. */
+    public static void clickBounce(Node node) {
+        stopPrevious(node, "clickBounce");
+        node.setScaleX(1);
+        node.setScaleY(1);
+
+        Timeline bounce = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(node.scaleXProperty(), 1.0),
+                        new KeyValue(node.scaleYProperty(), 1.0)),
+                new KeyFrame(Duration.millis(90),
+                        new KeyValue(node.scaleXProperty(), 0.93, Interpolator.EASE_OUT),
+                        new KeyValue(node.scaleYProperty(), 0.93, Interpolator.EASE_OUT)),
+                new KeyFrame(Duration.millis(210),
+                        new KeyValue(node.scaleXProperty(), 1.04, Interpolator.EASE_BOTH),
+                        new KeyValue(node.scaleYProperty(), 1.04, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(320),
+                        new KeyValue(node.scaleXProperty(), 1.0, Interpolator.EASE_BOTH),
+                        new KeyValue(node.scaleYProperty(), 1.0, Interpolator.EASE_BOTH)));
+        node.getProperties().put("clickBounce", bounce);
+        bounce.play();
+    }
+
+    /** Icon grows a little and wiggles side to side, then settles. */
+    public static void iconWiggle(Node icon) {
+        if (icon == null) return;
+        stopPrevious(icon, "iconWiggle");
+        icon.setRotate(0);
+        icon.setScaleX(1);
+        icon.setScaleY(1);
+
+        Timeline wiggle = new Timeline(
+                new KeyFrame(Duration.ZERO,
+                        new KeyValue(icon.rotateProperty(), 0),
+                        new KeyValue(icon.scaleXProperty(), 1.0),
+                        new KeyValue(icon.scaleYProperty(), 1.0)),
+                new KeyFrame(Duration.millis(90),
+                        new KeyValue(icon.rotateProperty(), -16, Interpolator.EASE_BOTH),
+                        new KeyValue(icon.scaleXProperty(), 1.25, Interpolator.EASE_OUT),
+                        new KeyValue(icon.scaleYProperty(), 1.25, Interpolator.EASE_OUT)),
+                new KeyFrame(Duration.millis(190),
+                        new KeyValue(icon.rotateProperty(), 12, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(280),
+                        new KeyValue(icon.rotateProperty(), -6, Interpolator.EASE_BOTH)),
+                new KeyFrame(Duration.millis(380),
+                        new KeyValue(icon.rotateProperty(), 0, Interpolator.EASE_BOTH),
+                        new KeyValue(icon.scaleXProperty(), 1.0, Interpolator.EASE_BOTH),
+                        new KeyValue(icon.scaleYProperty(), 1.0, Interpolator.EASE_BOTH)));
+        icon.getProperties().put("iconWiggle", wiggle);
+        wiggle.play();
+    }
+
+    // if the user clicks quickly, stop the old animation so the two don't fight
+    private static void stopPrevious(Node node, String key) {
+        Object old = node.getProperties().get(key);
+        if (old instanceof Animation a) {
+            a.stop();
+        }
+    }
 }

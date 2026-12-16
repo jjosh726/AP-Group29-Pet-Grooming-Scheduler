@@ -108,8 +108,8 @@ public class MyAccountService {
         return new Owner(
                 current.ownerId(),
                 name.trim(),
-                phoneNo.trim(),
                 email.trim(),
+                phoneNo.trim(),
                 current.password()
         );
     }

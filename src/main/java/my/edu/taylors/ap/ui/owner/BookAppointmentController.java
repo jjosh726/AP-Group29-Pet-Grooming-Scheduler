@@ -495,7 +495,7 @@ public class BookAppointmentController implements Navigable, ChildNavigable {
             petCard.setPrefWidth(142);
             petCard.setPrefHeight(150);
 
-            PetCardArt.attach(petCard, pet.breed(), pet.petId(), 0.85, 0.25, 26, 20);
+            PetCardArt.attach(petCard, pet.breed(), pet.petId(), 0.85, 0.25, 26, 150);
 
             petCard.setOnMouseClicked(event -> {
                 selectedPetId = pet.petId();

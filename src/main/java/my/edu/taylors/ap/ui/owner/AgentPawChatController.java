@@ -19,6 +19,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import my.edu.taylors.ap.AgentRuntime;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.scenario.common.StructuredResult;
 import my.edu.taylors.ap.ui.ConversationModel;
 import my.edu.taylors.ap.ui.Navigable;
 import my.edu.taylors.ap.ui.Navigator;
@@ -60,14 +61,14 @@ import java.util.Locale;
 
 public class AgentPawChatController implements Navigable {
 
-    // header buttons
-    @FXML private Button newChatButton; // TODO implement new chat section
-    @FXML private Button agentTraceButton;
-    @FXML private Button dataButton;
-
     // message input
     @FXML private TextArea messageInput;
     @FXML private Button sendButton;
+    @FXML private Button cancelButton;
+
+    @FXML private Button structuredButton;
+    @FXML private Label statusLabel;
+    @FXML private VBox inputBar;
 
     // for UI changes and animations
     @FXML private VBox welcomeContainer;
@@ -84,6 +85,27 @@ public class AgentPawChatController implements Navigable {
     @FXML private TextArea dataTextArea;
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("h:mma", Locale.ENGLISH);
+
+    // whether the structured result is waiting for confirmation
+    private boolean awaitingConfirmation = false;
+
+    @FXML
+    public void handleStructured() {
+        if (model.busyProperty().get()) return;
+        String text = messageInput.getText();
+        if (text == null || text.isBlank()) return;
+
+        // calls runtime.module().runStructured(...)
+        onStructured(text.strip());
+        messageInput.clear();
+    }
+
+    // locks or unlocks everything the user could type or click at the bottom
+    private void setAwaitingConfirmation(boolean waiting) {
+        awaitingConfirmation = waiting;
+        inputBar.setDisable(waiting);
+        statusLabel.setText(waiting ? "Confirm or cancel the booking above to keep chatting." : "");
+    }
 
     private record Phase(int fromSecond, String text, int scene) { }
     private static final List<Phase> PHASES = List.of(
@@ -112,7 +134,7 @@ public class AgentPawChatController implements Navigable {
     private Animation thinkingBob;
 
     // FROM SKELETON UI
-    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+    private final ExecutorService worker = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "agent-worker");
         t.setDaemon(true);
         return t;
@@ -200,11 +222,21 @@ public class AgentPawChatController implements Navigable {
         // at the end of setNavigator (after afterEachCall is set)
         sendButton.disableProperty().bind(model.busyProperty());
 
+        // structured result button text comes from MyScenarioModule
+        structuredButton.setText(runtime.module().structuredActionLabel());
+        structuredButton.disableProperty().bind(model.busyProperty());
+
+
         busyListener = (obs, wasBusy, isBusy) -> {
+            showCancelButton(isBusy);
             if (isBusy) showThinking(); else hideThinking();
         };
         model.busyProperty().addListener(new WeakChangeListener<>(busyListener));
-        if (model.busyProperty().get()) showThinking();   // reopened the view mid-wait
+        if (model.busyProperty().get()) {
+            showCancelButton(true);
+            // reopened the view mid-wait
+            showThinking();
+        }
     }
 
     private void addMessageBubble(ConversationModel.Entry entry, boolean animate) {
@@ -445,7 +477,7 @@ public class AgentPawChatController implements Navigable {
         chatScrollPane.setManaged(true);
     }
 
-    // HEADER METHODS (AGENT TRACE + DATA TAB)
+    // HEADER METHODS (AGENT TRACE + DATA TAB + CLEAR MEMORY)
 
     // class of a list cell, excepts it only shows the file name (ex. appointments.json) and not the full path
     private static class FileNameCell extends ListCell<Path> {
@@ -529,6 +561,18 @@ public class AgentPawChatController implements Navigable {
         toggleInspector(1);
     }
 
+    @FXML
+    public void handleClearMemory() {
+        if (model.busyProperty().get() || awaitingConfirmation) return;
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Agent Paw will forget this conversation.", ButtonType.YES, ButtonType.NO);
+        confirm.setHeaderText("Clear memory?");
+        if (confirm.showAndWait().filter(b -> b == ButtonType.YES).isEmpty()) return;
+
+        onClearMemory();       // you already have this: deletes the memory file, logs it, adds a "Memory cleared" bubble
+    }
+
     // SUGGESTIONS AND ACTION CARDS
     @FXML
     public void handleSuggestionClick(ActionEvent event) {
@@ -560,6 +604,8 @@ public class AgentPawChatController implements Navigable {
     // MESSAGE SENDING
     @FXML
     public void handleSend(ActionEvent event) {
+        // if the confirmation is still needed from the structured result (appointment extractor), users shouldnt be able to send
+        if (awaitingConfirmation) return;
         sendCurrentMessage();
     }
 
@@ -569,6 +615,17 @@ public class AgentPawChatController implements Navigable {
         if (text == null || text.isBlank()) return;
         onSend(text.strip());
         messageInput.clear();
+    }
+
+    // CANCEL MESSAGE
+    @FXML
+    public void handleCancel() {
+        onCancel();
+    }
+
+    private void showCancelButton(boolean show) {
+        cancelButton.setVisible(show);
+        cancelButton.setManaged(show);
     }
 
     // ANIMATIONS
@@ -635,23 +692,74 @@ public class AgentPawChatController implements Navigable {
      * show it, and commit it only if the USER confirms.
      */
     public void onStructured(String text) {
-        if (text == null || text.isBlank() || model.busyProperty().get()) {
+        // wait for confirmation first if a structured output already is awaiting confirmation
+        if (text == null || text.isBlank() || model.busyProperty().get() || awaitingConfirmation) {
             return;
         }
         String user = model.userIdProperty().get().trim();
         model.add(ConversationModel.Role.USER, "[" + runtime.module().structuredActionLabel() + "] " + text);
+
         run(() -> runtime.module().runStructured(user, text), result -> {
-            model.add(ConversationModel.Role.SYSTEM, result.summary());
             if (result.committable()) {
-                boolean yes = confirmer.test(result.summary());
-                runtime.trace().log("structured.confirm", Map.of("user", user, "confirmed", yes));
-                if (yes) {
-                    run(result.commit(), done -> model.add(ConversationModel.Role.SYSTEM, done));
-                } else {
-                    model.add(ConversationModel.Role.SYSTEM, "Not committed.");
-                }
+                // logging the trace happens only if they click confirm on the confirmation card
+                showConfirmCard(user, result);
+            } else {
+                // in case the user gives an ambiguous prompt to try to extract from: ex. "I still need: ..."
+                model.add(ConversationModel.Role.SYSTEM, result.summary());
             }
         });
+    }
+
+    // confirmation card for structured output
+    private void showConfirmCard(String user, StructuredResult result) {
+        Label title = new Label("Please confirm your booking!");
+        title.getStyleClass().add("section-title");
+
+        Label body = new Label(result.summary());
+        body.setWrapText(true);
+        body.setMaxWidth(420);
+        body.setTextAlignment(javafx.scene.text.TextAlignment.LEFT);
+        body.getStyleClass().add("body-text");
+
+        Button reject = new Button("Cancel");
+        reject.getStyleClass().add("btn-secondary");
+        Button confirm = new Button("Confirm");
+        confirm.getStyleClass().add("btn-primary");
+
+        HBox buttons = new HBox(10, reject, confirm);
+        buttons.setAlignment(Pos.CENTER);
+
+        VBox card = new VBox(12, title, body, buttons);
+        card.setAlignment(Pos.CENTER);
+        card.setMaxWidth(460);
+        card.getStyleClass().add("confirm-card");
+
+        HBox row = new HBox(card);
+        row.setAlignment(Pos.CENTER);
+
+        confirm.setOnAction(e -> resolveConfirmation(row, user, result, true));
+        reject.setOnAction(e -> resolveConfirmation(row, user, result, false));
+
+        setAwaitingConfirmation(true);
+        appendRow(row, true);
+
+        // scroll chat to the bottom
+        Platform.runLater(() -> chatScrollPane.setVvalue(1.0));
+    }
+
+    private void resolveConfirmation(Node row, String user, StructuredResult result, boolean yes) {
+        // removing it also stops double clicks
+        messagesContainer.getChildren().remove(row);
+        setAwaitingConfirmation(false);
+
+        // commit to trace on confirmation
+        runtime.trace().log("structured.confirm", Map.of("user", user, "confirmed", yes));
+
+        if (yes) {
+            run(result.commit(), done -> model.add(ConversationModel.Role.SYSTEM, done));
+        } else {
+            model.add(ConversationModel.Role.SYSTEM, "Not committed.");
+        }
     }
 
     /** Forget the current user's conversation (deletes runtime/memory/<user>.json). */
@@ -735,7 +843,7 @@ public class AgentPawChatController implements Navigable {
                             + "Your requested appointment has not been booked. "
                             + "Would you like to request a 9:00 AM appointment instead?";
                 }
-                return "House rule " + rv.ruleId() + ": " + rv.getMessage();
+                return "House rule " + rv.getMessage();
             }
             if (t instanceof ConnectException) {
                 return "Cannot reach the model server. Is Ollama / LM Studio running? (" + t.getMessage() + ")";
